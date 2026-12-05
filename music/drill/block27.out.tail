@@ -1,0 +1,45 @@
+  bootstrap M1 (1000 resamples over 13037 songs, seed 27): H-A 95% CI [+0.605, +0.799] pp
+
+# M2 on steps whose TRUE history is a repeat (d[i-1]==d[i-2]): 34,833 steps
+  A 24.505%   H 33.965%   delta +9.459 pp
+  bootstrap M2 (1000 resamples, seed 27): 95% CI [+7.889, +11.201] pp
+
+# P5 per-chord, true-history repeat steps
+     I,I   : 14,797  A  22.79%  H  35.66%  delta +12.87 pp
+    ii,ii  :  2,796  A  19.03%  H  32.94%  delta +13.91 pp
+   iii,iii :  1,045  A   7.94%  H  23.16%  delta +15.22 pp
+    IV,IV  :  6,294  A  29.66%  H  32.28%  delta  +2.62 pp
+     V,V   :  6,547  A  34.70%  H  35.33%  delta  +0.63 pp
+    vi,vi  :  3,311  A  12.17%  H  31.44%  delta +19.27 pp
+   vii,vii :     43  A  16.28%  H  13.95%  delta  -2.33 pp
+
+# M2b steps where the MODEL's own generated history is a repeat (own denominator)
+  A: 696 steps on its own repeat history, hit 10.920%
+  H: 47,395 steps on its own repeat history, hit 41.308%
+
+# M3 mean run length (per song, then averaged over 13,037 songs)
+  corpus  1.0960
+  A gen   1.0009
+  H gen   4.6703
+
+# H generation diagnostics (13,037 songs)
+  songs whose true seed pair is already a repeat: 696 (5.34%)
+  songs where H ever repeats a chord: 574 (4.40%)
+  per-song mean run length: median 1.000  mean 4.670  mean on the 574 songs that ever repeat 84.36
+
+# M4 self-repeat rate on generation steps
+  corpus 3.438%  (34,582 of 1,005,923)
+  A      0.000%  (0 of 1,005,923)
+  H      4.699%  (47,273 of 1,005,923)
+
+# PREDICTIONS
+  P1 replication in [0.40,0.50] and H ahead: HOLDS
+  P2 free-running delta <= 0: FAILS (point +0.699 pp)
+  P3 H runs longer than corpus and A: HOLDS
+  P4 H self-repeats above corpus, A does not: HOLDS
+  P5 H wins I/vi/ii and loses iii on true-repeat steps: FAILS (I +12.87, vi +19.27, ii +13.91, iii +15.22 pp)
+
+# DROP CONDITIONS
+  D1 FIRES: free-running delta strictly positive, CI excludes 0 -> 'it loops' is wrong.
+
+DONE.

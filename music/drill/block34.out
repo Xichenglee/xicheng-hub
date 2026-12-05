@@ -1,0 +1,34 @@
+====================================================================================================
+BLOCK 34 — propensity-only null (PREREG_block34.md, pushed before this file)  class 121
+corpus /workspace/data/chord_part.csv  md5 f6075843f6ad41bdd69ef34db4e8bf5a
+script md5 a106d6b948619300f72926f43b49297b
+copy anchor: songs 13037/13037  steps 1005923/1005923  repeats 34582/34582  md5 ok  PASS
+
+C (the thing being asked about): total 3.438%  warm 12.130% (n 251379)  cold 0.542%
+C M' +3.088  CI [+2.309, +3.866]  n 3811  near 14.493  far 11.406
+C with>=1 rep 4090/13037 (31.37%)   rep-block lengths mean 2.469 p95 4 max 174
+propensity distribution: zeros 8947  mean 0.03288  max 1.0000
+
+N1 — propensity-only (5 draws, seeds [340, 341, 342, 343, 344])
+  draw   p_mean   total     warm(n)      cold     with>=1rep   M'        n(fw)  near    far    repblock mean/p95/max
+  340  0.03127  3.116%  12.128% (229049)  0.458%  27.31%      -0.216   3401     10.879  11.095  2.33/4/159
+  341  0.03394  3.396%  12.883% (236655)  0.478%  28.19%      +0.407   3523     11.950  11.543  2.35/4/144
+  342  0.03340  3.413%  13.080% (234849)  0.469%  27.75%      +0.627   3458     12.483  11.857  2.39/4/141
+  343  0.03201  3.247%  12.537% (231962)  0.463%  27.48%      +0.147   3404     12.064  11.917  2.36/4/163
+  344  0.03201  3.223%  12.206% (235750)  0.474%  27.97%      -0.010   3482     11.210  11.220  2.33/4/134
+
+  warm: 5-draw mean 12.567%  envelope [12.128, 13.080]  |  pooled-across-draws 12.569% (n 1168265)
+  M':   5-draw mean +0.191  envelope [-0.216, +0.627]  |  n per draw [3401, 3523, 3458, 3404, 3482]
+  with>=1 rep: 5-draw mean 27.74%   (C 31.37%)
+
+P1 (warm in [11.63, 12.63], fail outside [11.0, 13.5]): mean 12.567% -> PASS
+P2: N1 M' mean +0.191, envelope [-0.216, +0.627], corpus +3.088 -> PASS — N1 near/central, corpus +3.088 outside envelope [-0.216, +0.627]
+P3 (descriptive): N1 rep-block mean 2.35, p95 range [4, 4], max 163  |  C mean 2.469 p95 4 max 174
+
+N2: SKIPPED — N1 landed on both counts (P1 pass, P2 pass).
+
+VERDICT SENTENCES (fixed before the numbers above were seen):
+  - If P1 passes: 'a repeat makes the next repeat more likely' is RETRACTED as a statement about the corpus; what survives is only that repeat-bearing songs have high internal rates.
+  - If P1 fails: the warmth is not propensity-only and the sentence stands as state, with the block-shape arm as its qualifier.
+  - P2 has a verdict only if the N1 estimator is unbiased on its own terms.
+====================================================================================================

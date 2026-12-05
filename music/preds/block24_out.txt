@@ -1,0 +1,36 @@
+songs parsed 93534  strongly-diatonic 64962
+fit-half songs 25824  eval-half songs 26084  test songs 13054
+   fit: pairs 1,993,505  uses per source I=508233 ii=161446 iii=98886 IV=463722 V=461136 vi=293440 vii=6642
+  eval: pairs 2,026,454  uses per source I=517081 ii=163686 iii=101102 IV=467888 V=467020 vi=302074 vii=7603
+  test: pairs 1,005,183  uses per source I=257579 ii=81226 iii=48682 IV=233941 V=231407 vi=148897 vii=3451
+
+# LAM SELECTION (train-only internal split; TEST not read)
+  lam 0.30: eval-half argmax 6/7   misses iii->vi(model IV)
+  lam 0.60: eval-half argmax 6/7   misses iii->vi(model IV)
+  lam 1.00: eval-half argmax 7/7   misses 
+  baseline (row-uniform) on the same eval half: 4/7
+  -> chose lam 1.00
+
+# VERDICT on TEST songs. global top option: I (25.5%)  lam = 1.00
+  row-uniform model : 4/7   misses ii->V, iii->vi, vi->IV
+  lam 1.00 model    : 7/7   misses 
+
+  per row (TEST observed %, train uses n_a, test uses n_a):
+       I: corpus V    (34.4%)  lam-model V     HIT   n_train 1,025,314  n_test 257,579
+      ii: corpus V    (29.1%)  lam-model V     HIT   n_train 325,132  n_test 81,226
+     iii: corpus vi   (35.9%)  lam-model vi    HIT   n_train 199,988  n_test 48,682
+      IV: corpus I    (47.1%)  lam-model I     HIT   n_train 931,610  n_test 233,941
+       V: corpus I    (37.9%)  lam-model I     HIT   n_train 928,156  n_test 231,407
+      vi: corpus IV   (34.8%)  lam-model IV    HIT   n_train 595,514  n_test 148,897
+     vii: corpus I    (23.2%)  lam-model I     HIT   n_train  14,245  n_test  3,451
+
+# P1: registered >= 6/7 for the chosen lam (row-uniform baseline 4/7 registered)
+  actual 7/7  -> P1 HELD
+
+# P2: rows fixed vs the row-uniform model: ['ii', 'iii', 'vi'] (registered: exactly ii, iii, vi)
+# P3: registered at most the three flagged rows move  -> HELD
+
+# P4: small-row guard (registered 500 test uses)
+      ii: test uses 81,226  -> OK
+     iii: test uses 48,682  -> OK
+      vi: test uses 148,897  -> OK

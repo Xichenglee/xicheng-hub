@@ -1,0 +1,17 @@
+BLOCK 17 PREDICTIONS — written 2026-11-19 ~19:55 PST, BEFORE opening score() or running any table.
+Task: add a guide-tone term = a seventh falling a step into the next chord's third.
+Baseline (block 16, printed): V->I 10.5, I->IV 6.5, iii->vi 5.0, ii->V 5.0, vii->iii 4.5, vi->ii 4.5.
+
+P1 (the actual question, block 15's check): ii->V in C (Cm7 -> F7: Bb down a semitone to A) rises by
+the new term, but NOT by enough to strictly clear I->IV. Predicted 6.0-6.5, i.e. a tie at best.
+Why: the term is worth one voice's step, and I->IV keeps its T>S credit while keeping its bass going up.
+
+P2 (double-count risk): V->I also carries a seventh falling a step (G7's F down to Em... wait, C's third is E),
+so V->I gains the same term and lands ~12.0. The direction to watch: if the credit is the SAME physical
+semitone that SEMI1 already scores, then this blocks adds no information and just amplifies an existing signal.
+
+P3 (discrimination): iii->vi (Em7's D down to Am7's C) fires too, so the flat cluster at 5.0 does not separate.
+Prediction: at least 4 of the 6 diatonic pairs gain credit, which would mean guide-tone step motion is
+common, not distinctive - and a common signal cannot be the reason ii->V 'should' outrank I->IV.
+
+Falsified if: ii->V >= 7.0 (clears by >=0.5), or if only ii->V and V->I fire (i.e. it IS distinctive).

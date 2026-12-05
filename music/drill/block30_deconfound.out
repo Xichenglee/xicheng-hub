@@ -1,0 +1,17 @@
+# POST-HOC (after the run; not a registered prediction)
+  C, a != b cells only, cold n   753,848  R  0.502%  meanP_H  3.178%  gap -2.676 pp
+  C, a != b cells only, warm n   217,242  R  8.992%  meanP_H  3.209%  gap +5.783 pp
+  C restricted ratio R_warm/R_cold = 17.90x
+  GEN seed 280, a != b only, cold n   347,019  R  3.187%  meanP_H  3.186%  gap +0.000 pp
+  GEN seed 280, a != b only, warm n   613,991  R  3.163%  meanP_H  3.189%  gap -0.026 pp
+  GEN restricted |R_warm - R_cold| 0.024 pp (the registered P10 clause, re-run on a != b only)
+  -> if small, the labeler is fine and P10's first clause was the mis-specification
+
+  GEN warm group composition by d (share of warm steps / repeat rate):
+    d   1: n   44,217 =   6.7% of warm, R 31.818%
+    d 2-4: n   85,417 =  13.0% of warm, R  3.104%
+    d 5-9: n  118,738 =  18.0% of warm, R  3.136%
+    d 10+: n  409,836 =  62.3% of warm, R  3.182%
+  mixture sum 5.088%  vs the generated warm rate 5.099% -> the 1.9 pp warm/cold difference is cell composition, not state
+
+DONE.

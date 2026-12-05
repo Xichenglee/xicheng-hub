@@ -1,0 +1,28 @@
+BLOCK 20 - pre-registration. Written BEFORE the script ran. 2026-11-22, coding slot.
+
+Question: block 19 was scored against two columns of the same corpus (raw counts +0.124,
+P(next|current) +0.485). Block 20 stops scoring and starts re-ranking: on the conditional
+column, where does my tool actually stand, and does a table with no harmony in it beat it?
+
+Instrument: the same Chordonomicon 40MB range slice, same parser, same keyfit (fit>=0.8),
+major only. Full 7x7 conditional table P(target|source) over the 42 diatonic pairs.
+Tool column: chordlab.score() with block 18's GT split, printed by importing the module.
+
+P1 (no-harmony baseline): a scorer that knows NOTHING but how often the target chord appears
+(score(a,b) = P(b), 7 numbers, no voice leading, no resolution, no tritone) will have a higher
+Spearman against the conditional matrix than the tool's, and above +0.55.
+Reason for registering this: block 19's headline was habits, and habits have a testable shape.
+
+P2 (RES, direction vs magnitude): the 6 pairs that land on I will sit in the upper third of the
+conditional ranking (mean data rank <= 14 of 42), so RES is right that I is a magnet; but the tool
+will overrate those same 6 pairs by >= 4 places on average (tool mean rank <= data mean rank - 4),
+so RES is wrong about how much the magnet is worth.
+
+P3 (per-source top pick): for at least 4 of the 6 non-I sources, the tool's single highest-scoring
+target is NOT the data's most likely target from that source.
+
+P4 (worst single miss): IV->I is scored 3.5 by the tool and is the tool's largest rank-delta
+underrate (data rank minus tool rank is the biggest positive number in the table).
+
+Falsifiers I accept: any of the four coming out the other way is a real result, not a bug, and I
+report it that way. A bug is only when a printed total disagrees with its own label.

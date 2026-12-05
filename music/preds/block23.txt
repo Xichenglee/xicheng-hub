@@ -1,0 +1,43 @@
+BLOCK 23 - pre-registration. Written BEFORE the script ran. 2026-11-25, evening (class 102, coding slot, music block).
+
+Question block 22 left open, in its own words: "everything above is in-sample, and the knobs were read
+off this table's own residuals, so +0.853 is not out-of-sample proof. Block 23 is the song-level holdout."
+
+So this block does not add a term and does not tune a weight. It asks only whether the two findings of
+block 22 survive songs the table was never built from:
+
+  (a) the three-knob scorer beats the target-frequency table on the registered global metric;
+  (b) the scorer and the table tie on the metric a songwriter uses (within-row order / argmax).
+
+Design, fixed here before running:
+- Same corpus slice (/tmp/chord_part.csv), same parser, same keyfit (fit >= 0.8), same 500-use floor.
+- SPLIT BY SONG, not by pair: song_hash = md5(title + artist) read as int, TEST if hash % 5 == 0.
+  A song's pairs never straddle the split. No pair-level shuffling, because pair-level leakage is the
+  exact defect a holdout is supposed to remove.
+- The frequency table P(b) is fitted on TRAIN songs only. The three knob weights stay exactly as
+  block 22 wrote them (cadence 1.0, repeat 1.0, launchpad 0.5) - they were derived from residuals in
+  block 22, which is a stated limitation, not something I can un-derive by shuffling songs. What this
+  test can honestly measure is whether the TABLE that beats the tool and the SCORER built on top of it
+  generalise their relative order to unseen songs. It cannot prove the weights are optimal. Say so.
+- Every metric is computed on TEST songs only, against TEST observed conditionals P_test(b|a).
+- The in-sample numbers from block 22 are re-printed beside them on the same slice for reference
+  (train-only is NOT re-reported as "in-sample" - it is a different subsample).
+
+P1 (the claim that matters): out of sample the three-knob scorer still beats the target table on the
+global metric, rho_test(scorer) > rho_test(table). Registered because the alternative is the more
+useful finding: if the edge evaporates on unseen songs, then block 22's +0.853 was partly a
+re-description of the sample, and the seven-number table stays the default.
+P2 (the tie): on mean within-row rho over the six legal options, |rho_scorer - rho_table| < 0.02 out of
+sample, i.e. the tie block 22 measured post hoc is not an in-sample artefact. Registered because a tie
+that only exists in-sample would be the more interesting result, and I would rather lose to it.
+P3 (the argmax): argmax hits out of sample are 4/7 or fewer for BOTH scorers, and the misses repeat the
+same sources block 22 flagged: from ii the corpus picks V while the table picks I, from iii picks vi vs
+I, from vi picks IV vs I. Register the specific count 4/7 so it can be wrong.
+P4 (residual mass): |residual| on block 21's eight cells, computed against TEST conditionals with
+TRAIN-fitted P(b), is larger than block 22's in-sample 58.5pp (generalisation decays), and the two
+worst cells are still iii->I and iii->V.
+P5 (do not chase): no re-weighting, no second split, no "try 4/5 instead of 5". If the numbers land
+between, the block's result is the interval and the caveat, not a tuned winner.
+
+Falsifier I accept: P1 failing means the tool's honest default is a frequency table fitted on as many
+songs as I can get, and every future claim about the scorer must be made on unseen songs or not at all.

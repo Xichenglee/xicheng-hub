@@ -1,0 +1,120 @@
+corpus /workspace/data/chord_part.csv  bytes 41,943,040  md5 f6075843f6ad41bdd69ef34db4e8bf5a
+script md5 4c15c6cff4e0864ac0d55e27a7e625be
+songs parsed 93534  strongly-diatonic 64962
+train songs 51908  test songs 13054
+train pairs 4,019,959   test pairs 1,005,183   (registered 4,019,959 / 1,005,183)
+  comparability: OK
+
+# G1 self-check (full test set, 980,415 triples)
+  A 1.498553 (registered 1.498553)   B 1.454861 (registered 1.454861)
+  G1 PASS
+
+# G2 teacher-forced argmax (980,415 triples)
+  A 37.895%  H 38.347%  delta +0.451 pp
+  G2 PASS (tolerance 0.05 pp)
+
+# SEQUENCES: 13,054 test songs; non-diatonic removed for generation 14,870 of 1,046,965 (1.4%)
+  songs with L >= 8: 13,037 of 13,054
+
+# G3 argmax free-run (13,037 songs, 1,005,923 steps)
+  seed-repeat songs 696 (registered 696)
+  songs that ever repeat 574 (registered 574)
+  self-repeat 4.699% (registered 4.699)
+  mean run all 4.6703 (registered 4.6703)  on repeaters 84.36 (registered 84.36)
+
+# G3 block-28 sampler arm (sample B on a == b only, argmax A elsewhere, seed 280)
+  songs that ever repeat 239 (registered 239)
+  self-repeat 0.038% (registered 0.038)
+  mean run on repeaters 1.04 (registered 1.04)
+  G3 argmax arm PASS   sampler arm PASS
+
+# TASK 2 table's own expectation (raw contiguous test triples, n = 980,415)
+  R_corpus 3.084%  (self-repeat steps 30,240 of 980,415; registered 3.438)
+  R_table  3.210%  (mean P_A(c==b), the literal registered quantity)
+  R_tableH 4.085%  (mean P_H(c==b), the distribution Task 3 samples)
+  gap +0.126 pp (A)   gapH +1.001 pp (H)
+
+# TASK 2 cell table, all 49 (a,b):
+  a   b            n   corpus     P_A     P_B    T_A    T_B
+  I   I       13,106   38.715   0.052   0.364      V      I
+  I   ii      21,537    2.052   0.029   0.018      V     IV
+  I   iii     13,679    1.396   0.024   0.014     vi     vi
+  I   IV      80,360    2.307   0.024   0.022      I      I
+  I   V       86,422    1.916   0.027   0.020      I      I
+  I   vi      35,866    1.419   0.024   0.015     IV     IV
+  I   vii      1,127    1.420   0.009   0.005      I     vi
+  ii  I       15,290    2.413   0.052   0.024      V      V
+  ii  ii       2,490   32.289   0.029   0.287      V     ii
+  ii  iii      6,678    2.037   0.024   0.020     vi     vi
+  ii  IV      18,453    1.647   0.024   0.018      I      I
+  ii  V       23,056    3.140   0.027   0.034      I      I
+  ii  vi      12,749    1.404   0.024   0.017     IV      V
+  ii  vii        425    0.941   0.009   0.005      I      I
+  iii I        5,041    1.924   0.052   0.031      V      V
+  iii ii       5,700    2.035   0.029   0.022      V      V
+  iii iii        984   27.541   0.024   0.320     vi    iii
+  iii IV      14,283    3.277   0.024   0.028      I      V
+  iii V        4,320    2.685   0.027   0.025      I      I
+  iii vi      17,005    1.682   0.024   0.024     IV     IV
+  iii vii        212    0.000   0.009   0.014      I    iii
+  IV  I      106,734    2.499   0.052   0.024      V      V
+  IV  ii      14,617    1.649   0.029   0.018      V      V
+  IV  iii      7,359    1.862   0.024   0.018     vi     vi
+  IV  IV       5,406   22.216   0.024   0.210      I      I
+  IV  V       66,437    1.400   0.027   0.015      I      I
+  IV  vi      26,908    1.078   0.024   0.012     IV      V
+  IV  vii        435    1.379   0.009   0.012      I     IV
+  V   I       83,225    4.743   0.052   0.048      V     IV
+  V   ii      18,016    2.020   0.029   0.015      V     IV
+  V   iii      8,559    1.554   0.024   0.018     vi     vi
+  V   IV      58,871    1.619   0.024   0.017      I      I
+  V   V        5,620   30.125   0.027   0.306      I      I
+  V   vi      49,105    1.248   0.024   0.013     IV     IV
+  V   vii        517    0.193   0.009   0.004      I      I
+  vi  I       23,545    2.646   0.052   0.022      V      V
+  vi  ii      16,715    3.057   0.029   0.028      V      V
+  vi  iii     10,496    0.924   0.024   0.013     vi     IV
+  vi  IV      51,099    1.221   0.024   0.012      I      I
+  vi  V       40,990    0.966   0.027   0.010      I     IV
+  vi  vi       2,981   35.257   0.024   0.352     IV     vi
+  vi  vii        636    0.943   0.009   0.015      I      I
+  vii I          774    4.393   0.052   0.042      V     IV
+  vii ii         337    5.341   0.029   0.025      V      I
+  vii iii        410    3.902   0.024   0.034     vi     vi
+  vii IV         629    3.339   0.024   0.036      I      I
+  vii V          456    1.754   0.027   0.031      I      I
+  vii vi         719    5.702   0.024   0.034     IV      V
+  vii vii         36    5.556   0.009   0.047      I      I
+  steps with a == b: 3.123% of the population
+
+# TASK 3 sampled-everywhere free-run (13,037 songs, seed 280)
+  steps 1,005,923 (registered budget 1,005,923)
+  S1 songs that ever repeat 11,218 = 86.047%
+  S2 self-repeat steps 4.437% = 44,629 of 1,005,923
+     of those, arrived on a != b cells 30,251, on a == b cells 14,378  (a == b steps in generation 44,778)
+  S3 mean run all 1.0474   on repeaters 1.05
+  seed 281: S1 86.462%  S2 4.438%  mean run all 1.0472
+
+# BUG GATES
+  steps == budget: OK
+  lengths equal to truth: OK
+  chords inside the 7 degrees: OK
+  seed gap S1 <= 0.5 pp: OK
+  seed gap S2 <= 0.2 pp: OK
+
+# PREDICTIONS
+  P1 R_corpus = 3.438% (0.05 tol): FAILS (3.084%)
+  P2 R_table in [2.8, 4.2]%: HOLDS (3.210%)   [H-variant 4.085% in band]
+  P3 gap < 0: FAILS (+0.126 pp; H-variant +1.001)
+  P4 S2 within 0.4 pp of R_table: literal FAILS (4.437 vs 3.210, gap 1.226) | vs R_tableH HOLDS (gap 0.351)
+  P5 repeaters in [150, 900]: FAILS (11218)
+  P6 mean run on repeaters < 3.0: HOLDS (1.05)
+
+# DROP CONDITIONS
+  D1 |S2 - R_table| > 0.5 pp: FIRES
+  D2 R_table outside the P2 band: silent
+  D3 sampler arm of G3: silent (gate passed)
+
+LINE: (P3 failed, the table over-repeats) not the flattening line; report the gap as measured.
+
+DONE.

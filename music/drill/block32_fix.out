@@ -1,0 +1,26 @@
+corpus /workspace/data/chord_part.csv  md5 f6075843f6ad41bdd69ef34db4e8bf5a
+script md5 0e975a20823a98643dd0d20e8b45ccd1
+test songs 13,054  L >= 8: 13,037
+copy anchor: songs 13,037/13,037  steps 1,005,923/1,005,923  repeats 34,582/34,582  PASS
+
+# REPAIRED INSTRUMENT (fixed windows at first repeat: +2..+4 vs +10..+12)
+  C   corpus: qualifying 3,811   M' +3.088 pp   CI [+2.309, +3.866]   S 18.34%   near 14.493%   far 11.406%
+  C0  geometric: qualifying 32,717   M' +0.043 pp   CI [-0.118, +0.203]   S 9.27%   near 3.516%   far 3.473%
+  C1  bigram   : qualifying 10,757   M' -0.068 pp   CI [-0.344, +0.214]   S 8.75%   near 3.396%   far 3.464%
+  C2  trigram  : qualifying 9,419   M' +4.328 pp   CI [+3.872, +4.781]   S 15.68%   near 7.711%   far 3.383%
+  C1  seed 323 : qualifying 10,579   M' +0.104 pp   CI [-0.180, +0.388]   S 9.23%   near 3.469%   far 3.365%
+  C1  seed 324 : qualifying 10,699   M' -0.041 pp   CI [-0.330, +0.243]   S 8.93%   near 3.477%   far 3.517%
+
+# C0 INSTRUMENT CHECK (threshold unchanged: |M'_C0| <= 0.15 and CI contains 0)
+  PASS: M'_C0 +0.043, CI [-0.118, +0.203]
+
+# REGISTERED RUN (block32.py) STANDS AS THE FAULT RECORD
+  old estimator on C0: M -2.058 pp CI [-2.159, -1.954]; D2 fired before any M_C1 read.
+  old estimator on C : M -1.281 pp CI [-1.904, -0.672] (block 31 G4 reproduced exactly).
+
+# REPAIR READ (descriptive; P3 letters were written for the old statistic, not re-used)
+  corpus M' +3.088 pp   C1 M' -0.068 pp   C2 M' +4.328 pp
+  C1 sign stability across seeds 320/323/324: unstable (-0.068, +0.104, -0.041)
+  C2 agrees with C1 in sign: False
+
+DONE.

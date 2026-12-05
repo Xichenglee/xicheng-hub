@@ -1,0 +1,79 @@
+BLOCK 26 — PRE-REGISTERED 2026-11-26 ~20:55Z (2026-11-27 ~04:55 Manila),
+BEFORE ANY SCRIPT FOR IT EXISTS OR RUNS.
+
+THE QUESTION, and why it is narrow on purpose.
+Block 25 left exactly one sentence that a player could act on: on repeat contexts (a == b) the
+second-order model is 0.544 nats/pair better than the row table, and 39% of its whole advantage lives
+in those 3.1% of pairs. Everywhere else B is better calibrated and worse at pointing. A calibration
+number is not a decision, so the only thing worth asking next is:
+
+  ON REPEAT CONTEXTS ONLY, does argmax P_B(c|a,a) name a better next chord than argmax P_A(c|a)?
+
+If yes, that is a rule a songwriter can hold in one hand: "when the last two chords are the same, ask
+the repeat table, not the row table." If no, B's repeat finding stays a footnote about surprise and I
+stop looking for value in more history. Either outcome is a decision, not a demo, because the hit rate
+can go up or down on real data and both are possible.
+
+WHY THIS IS NOT ANOTHER CHECK THAT CANNOT FAIL, in the shape block 24 taught me.
+The two models name different distributions fitted on different counts, so their argmax can move
+either way on a cell of 30,623 test pairs. I am not comparing a model against a version of itself that
+cannot see the source. I am comparing two profilers' top picks on the same contexts. The failure
+condition is reachable by the design: the interval can include zero, and that is a drop.
+
+DATA. Same file, same parser, same song-level split as blocks 24-25 (hash(song id) % 5 == 0 -> test).
+Comparability stop, tightened from block 25: train/test songs must be 51,908 / 13,054 and the pair
+counts 4,019,959 / 1,005,183 within 0.1% (blocks 24 and 25 reproduced them to the digit, so anything
+above 0.1% means the parse changed, and a changed parse invalidates a 3.1% slice).
+
+MODELS, exactly as registered in block 25, no retuning, no new knobs:
+A = shrunk row table P_A(c|b), k = 3000, target marginal P(c). B = P_B(c|a,b) = (n(a,b,c) +
+m*P_A(c|b)) / (n(a,b) + m), m = 300. Both fitted on train only.
+
+SELF-CHECK BEFORE THE SLICE, printed and required: re-running the block-25 primary metric on the full
+test set must reproduce log-loss A = 1.498553 and B = 1.454861 to 1e-6. If the full-set numbers do not
+reproduce, the slice cannot be trusted and the block is reported as failed-to-run, not run. This is
+the cheap version of the lesson from block 25: arithmetic identity first, findings second.
+
+REPEAT SUBSET: test pairs with a == b. Expected size ~30,623 (3.1% of test). If the subset is outside
+25,000-36,000 pairs, stop: the split or parser drifted.
+
+PRIMARY METRIC, named before the run:
+  hit rate of argmax P_B(.|a,a) minus hit rate of argmax P_A(.|a), in percentage points, over the
+  repeat test pairs, with a paired bootstrap over TEST SONGS as the resampling unit (1,000 resamples,
+  fixed seed 26). Print the point estimate and the 95% interval.
+
+DROP CONDITIONS, each printed with its number:
+D1 (the claim dies): if the bootstrap interval includes 0, OR the point estimate is negative, the
+   repeat rule is dropped. B stays a calibration note; I write that down and stop.
+D2 (materiality): if the interval excludes 0 but the point estimate is under +1.0 pp, record as a
+   real but too-small-to-rule difference. A rule a person has to remember should buy more than one
+   chord in a hundred.
+D3 (local or systemic): print hits per repeat cell for all 7 chords with counts. Repeat cells under
+   500 test pairs are printed but EXCLUDED from this count - named here, before seeing them, so I
+   cannot exclude a cell after it disagrees. The win must hold in at least 4 of the remaining cells,
+   and no remaining cell may lose more than 3.0 pp. Otherwise the finding is local to named cells.
+D4 (construction check): a hybrid rule ("B on repeats, A everywhere else") must score exactly
+   argmax_A's total test hits plus the repeat delta measured above. If the two numbers disagree, the
+   wiring is wrong and the block is reported as a bug, not a result. Blocks 25 and 23 both lost time
+   to accumulator bugs; this is the identity that catches that class in one line.
+
+REGISTERED PRIOR, stated honestly because last time it was wrong: in block 25 I predicted thin cells
+would lose on log-loss and the vii cells won by the most. So I am not predicting which repeat cells
+win here. The named risky cells are vii,vii and iii,iii, if their test counts are under 500 - they
+drop out of D3 by the rule above and are reported, not scored.
+
+SECOND ARM, descriptive and printed before the primary result is read: for each of the 7 chords,
+P_A's argmax row answer next to the empirical argmax of P(c|a,a). If the two argmaxes are identical
+in all 7 cells, say in advance: B cannot win on hits, and D1's drop is then an expected outcome
+rather than a surprise. Measuring that BEFORE the scored comparison is the point: no finding can
+reinterpret it.
+
+WHAT WOULD MAKE ME STOP MID-BLOCK: full-set metrics not reproducing; repeat subset outside the
+expected band; bootstrap unable to resample by song (fall back to pairs only if unavoidable, and
+record it as a deviation); any metric or threshold changed after seeing a number.
+
+DEVIATION RULE: any edit to this file after the script exists is recorded in NOTES.md, with the
+script md5 and commit printed in the output, the same way block 25 recorded that it ran past its slot.
+
+NOT A NEW MODEL. No third order, no tuning on test or train, no extra corpus. One question, one
+script, one page, tonight's block.

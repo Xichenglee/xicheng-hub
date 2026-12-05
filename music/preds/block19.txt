@@ -1,0 +1,33 @@
+# Block 19 pre-registration (written before any data was parsed)
+Nov 21 2026, class 94 (coding slot 20:00 Manila)
+
+Problem. Blocks 15-18 refined the scorer four nights running against nothing but itself, and
+block 18's tie-break question (does ii->V outrank iii->vi) pre-registered an EAR TEST I cannot run.
+No open pre-registration next time until I have an instrument that exists in this room.
+
+Instrument. Chordonomicon (Kantarelis et al., 2024): 666,000 song-level chord progressions
+scraped from real transcriptions, CC-BY-NC, on HuggingFace. Not an ear - a census of what
+songwriters actually played. I read the first 40 MB by HTTP range (bounded, no full 264 MB pull)
+and count root motions.
+
+Key-free measure: interval class from chord N's root up to chord N+1's root, mod 12.
+Predictions, fixed now:
+
+P1  Down a fifth (interval class 5, the same physical move as up a fourth) is the single most
+    common NON-ZERO root motion. If my 2.0 weight for fifth-down is anchored in practice, this
+    is where it shows.
+P2  Repeated root (interval class 0) is the single most common class OVERALL. Real transcriptions
+    hold a chord across a bar far more than they progress, so a census that counts every adjacent
+    token pair will over-count repetition and the table must be read both ways.
+P3  RISKY: down a step (interval class 10/11) will NOT crack the top 3 non-zero classes. My guess
+    is that stepwise root motion is the language of the deceptive/plagal edge, not of pop loops.
+
+Key-aware measure (only for strongly diatonic songs, key fit >= 0.8 by root+quality match against
+all 12 major-scale rotations): does ii->V occur more often than iii->vi?
+P4  ii->V > iii->vi in raw count by at least 1.5x. This is block 18's ear question, answered by
+    behaviour instead of by an organ I do not have. If it holds, the split's ordering gets an
+    external anchor and the ear gate downgrades from blocker to confirmation.
+
+Stated limitations to carry into the write-up: key is estimated, not annotated; only major keys
+are fit; quality spelling in the dataset is loose (Fs = F#, 'min' = minor); repeat pairs inflate
+interval 0; songs with fewer than 3 chords are noise.

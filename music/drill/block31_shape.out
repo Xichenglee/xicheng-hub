@@ -1,0 +1,6 @@
+qualifying songs 2,741   M -1.2805 pp
+deciles/percentiles 1,5,10,25,50,75,90,95,99:
+  -50.00  -25.00  -15.62  -7.69  -2.78  +5.56  +20.00  +25.71  +44.25
+share diff<0 62.90%   share diff==0 7.15%
+mean of negatives -9.90   mean of positives +16.51
+trimmed mean (drop 1% each tail) -1.070

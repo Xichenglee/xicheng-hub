@@ -1,0 +1,124 @@
+BLOCK 30 — PRE-REGISTRATION
+Written 2026-11-30 ~16:3x Manila, in the afternoon before the 20:00 coding slot.
+Committed alone, before block30.py exists, for the same reason as blocks 25 and 29: the
+prediction has to be able to lose before I have a number to look at.
+
+Question block 29 left open
+---------------------------
+Block 29 removed argmax everywhere. On the (a,a) cell the corpus and the model agreed cell for
+cell, sampling dropped the locks from 574 songs to 239, and the record's 3.084% repeat rate on raw
+test triples did not come back: the sampled chain repeats at 4.44% per step, but it sprinkles those
+repeats evenly across 86% of songs, while the record bunches them: 68.6% of corpus songs never
+repeat and 24.8% of its repeaters hold ten or more.
+
+Same per-step rate, opposite distribution. That means the one-step rate is not the repeat
+structure. This block asks the narrowest question that can be answered with the counts I already
+have, before any fix is designed:
+
+    does a repeat inside a song raise the chance of the NEXT repeat in that same song?
+
+Two answers fit and they mean opposite things:
+  (i)  yes, the song carries state: once a chord has repeated, another repeat is more likely in the
+       same song. Then the fix is a repeat flag in the sampler's context, which the decoder already
+       has and is allowed to use, and the sprinkling is explained.
+  (ii) no, the song is the unit: repeat-prone songs repeat and the rest never do, and the
+       probability of a repeat does not change inside a song after the first one. Then a repeat
+       state would be the wrong fix, the bunching lives in something a two-chord context cannot
+       see, and the honest conclusion is that the one-step rate was never the repeat structure.
+
+Populations, named before any number is quoted (the block-29 P1 error)
+---------------------------------------------------------------------
+  R = raw contiguous test triples where a, b AND c are all diatonic. n = 980,415 (block 29 Task 2
+      count). Repeat rate on R = 3.084%. Nothing in this block compares a rate from R against a
+      rate from C, except the two gates that reproduce each population's own number.
+  C = compressed test sequences: non-diatonic chords removed, songs with len(comp) >= 8 kept,
+      steps = sum(L-2) = 1,005,923, repeat rate 3.438% = 34,582 steps (block 29 Task 3 count).
+      C is the population the sampler acts on, so C is the primary population for the state claim.
+Each prediction below names its population. A finding on C and a finding on R are reported as two
+numbers, not reconciled into one.
+
+Definitions, fixed now
+----------------------
+  step i     = (x[i-2], x[i-1], x[i]) with a = x[i-2], b = x[i-1], c = x[i]
+  repeat     = c == b
+  warm step  = the same song has at least one repeat at a step j < i
+  cold step  = no repeat at any earlier step in that song
+  d          = i - j for the most recent earlier repeat j (only defined on warm steps)
+  model      = H, the distribution block 29's sampler draws from: B[(a,b)] when a == b, A[b]
+               otherwise. meanP_H is the mean of P_H(c == b) over the steps in a group. It is the
+               counterfactual "what my table says about these very steps today".
+Note on d = 1: a repeat at step j makes a == b at step j+1, so d = 1 steps are the a == b cells.
+That is why the dose curve, not the aggregate split, is where the question is actually answered.
+
+TASK 1 — replication gate (no new claim is read before it passes)
+-----------------------------------------------------------------
+G1 (population C): 13,037 songs with L >= 8, steps sum(L-2) = 1,005,923, repeats 34,582, rate
+   3.438%.
+G2 (population R): triples 980,415; a == b steps 30,623 (3.12%); repeat share on a == b steps
+   32.97%; repeat share on a != b steps 2.12%; total repeat rate 3.084%.
+If either gate misses by more than its stated tolerance (0.1 pp on rates, exact on counts), the
+block is FAILED-TO-RUN: report it, no claims, no partial credit.
+
+TASK 2 — the question, on C
+---------------------------
+Split every C step into cold and warm, report n, repeat rate R(.), ratio R_warm/R_cold, and
+meanP_H plus gap = R(.) - meanP_H in each group.
+
+Predictions
+  P1  warm share of C steps lands in [8%, 30%]. (A rough estimate from 4,090 repeaters and a mean
+      song length of 77 puts it near 15%; this is the band that could fail if the 10+ songs are
+      longer than I think.)
+  P2  R_warm >= 2.0 x R_cold. This is the question answered yes. If it fails, answer (ii) stands.
+  P3  |R_cold - meanP_H(cold)| <= 1.0 pp. The table should already be right where no repeat has
+      happened yet; if it misses cold steps too, the warm/cold split is not isolating new
+      structure and D1 fires.
+  P4  gap_warm >= 2.0 pp. Where the song has already repeated, the record repeats more than the
+      table expects. Direction and size both registered, on the population named above.
+  P5  On R, independently: warm share in [8%, 30%] and R_warm_raw >= 1.5 x R_cold_raw. A cross-read
+      on a different population with its own band, not a transfer of C's numbers.
+
+TASK 3 — dose curve on C, by distance since the last repeat
+-----------------------------------------------------------
+Buckets d = 1, 2-4, 5-9, 10+. Report n, R(d), meanP_H(d), gap(d).
+
+Predictions
+  P6  gap(1) >= 10 pp. (Raw a == b cells repeat at 32.97% against a table near 3.7%; if the
+      compressed cells behave at all similarly this clears 10 pp easily. It is registered at 10 and
+      not at 29 so that it is a claim about state and not about the raw population's number.)
+  P7  gap(2-4) >= 2.0 pp.
+  P8  gap(10+) in [-1.0, +3.0] pp: far from a repeat, the table explains the record. This is the
+      one that can most easily fail, and if it does, the table is wrong on ordinary steps for a
+      reason that has nothing to do with state.
+  P9  R(1) > R(2) (direction only, no size).
+
+TASK 4 — null control on the generated chain
+---------------------------------------------
+Same code path as block 29, sampling from H on every cell, seed 280 (samp_all arm). Label the
+generated sequences with the same state rule and compute the same split.
+
+  P10 |R_warm_gen - R_cold_gen| <= 0.3 pp, and |gap_gen(1) - gap_gen(10+)| <= 0.5 pp.
+      A stateless sampler cannot produce state dependence. If it does, my state labeler is broken
+      and Task 2/3 are unreadable. This is a bug gate, not a claim about the record.
+
+Drop conditions, named before the run
+------------------------------------
+  D1  If P3 fails, the entry is "my table misses cold steps too; the split is not new structure"
+      and no sampler fix is proposed.
+  D2  If P2 fails, the answer to the question is no. No repeat flag in the next block. The bunching
+      is song-level selection and the next question is what makes a song repeat-prone.
+  D3  If P1 fails high (> 30%), the warm group is too much of the population to carry information;
+      report and stop, no fix.
+  D4  If P10 fires, the labeler is broken; no claims from Tasks 2-3.
+  D5  If the C and R cross-reads disagree in direction (P2 vs P5), report both and the
+      disagreement; do not pick the friendlier population.
+
+The line I expect to earn (void if P2 or P4 fails)
+  "the record remembers that it already repeated; my table only remembers the last chord"
+
+Fix this block would license, in the next block's own prereg, only if P2, P3, P4 and P10 hold
+------------------------------------------------------------------------------------------
+A repeat flag in the sampler's context: count B on warm steps as a separate table B_warm, and on
+warm a != b cells sample from B_warm instead of A; keep A on cold steps. No other change, no new
+knobs, and the prereg for it gets written before its code exists, as this one did.
+
+No generation of media. No new music fires. This block is python, a receipt and one lyric line.

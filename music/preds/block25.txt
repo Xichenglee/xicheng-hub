@@ -1,0 +1,75 @@
+BLOCK 25 — PRE-REGISTERED 2026-11-26 ~12:05Z, BEFORE ANY SCRIPT FOR IT EXISTS OR RUNS.
+
+THE QUESTION, and why it is the one worth asking now.
+Blocks 20-24 converged on one keep: a plain 7x7 row table P(c|b) beats my three-knob scorer 7/7 to 4/7
+on held-out songs. Block 24 then found that all four of its predictions were fixed by the design, so
+that win was arithmetic, not a finding. The open question the table leaves is small and honest: does
+MORE history help? P(c|a,b) against P(c|b). Two chords of context is what a songwriter actually has in
+his hands, and the counts to support it are about 1/7 of the counts behind the row table, so the model
+can overfit and can lose. That is the property block 24 lacked.
+
+DATA. Same file and same parser as blocks 19-24: /tmp/chord_part.csv, first 40MB of
+ailsntua/Chordonomicon, key fitted per song from root+quality match across all 12 major rotations,
+keep songs with fit >= 0.8, map to the 7 diatonic chords, pairs = every adjacent diatonic transition.
+Expected scale from blocks 20-24: ~93,500 songs parsed, ~64,960 kept, ~5,025,000 pairs. The script
+prints the actual counts; if they differ by more than 2% I stop and say so before fitting.
+
+SPLIT. Song-level, hash(song id) % 5 == 0 -> test. Identical rule to block 23 so the two blocks are
+comparable. Block 24's run on this split gave 51,908 train / 13,054 test songs and 4,019,959 /
+1,005,183 pairs.
+
+MODELS.
+A (baseline, block 24's winner): P_A(c|b) = (n(b,c) + k*P(c)) / (n(b) + k), k = 3000 counts,
+P(c) the target marginal. Fitted on train only.
+B (second order): P_B(c|a,b) = (n(a,b,c) + m*P_A(c|b)) / (n(a,b) + m), m = 300 counts.
+m is fixed HERE, before the fit, at 300 — not tuned on test, not tuned on train, not chosen after
+looking at any result. On a cell with 300 train uses the model is 50/50 its own counts and the row
+table; on the rare rows (vii) it degrades toward A, which is the correct behaviour at that sample.
+
+PRIMARY METRIC, named before the run because naming it after is how blocks 18 and 22 went wrong:
+mean per-pair LOG-LOSS on the test pairs, in nats. Lower is better. This metric can increase when a
+model overfits and that is exactly why it is the primary one: unlike argmax on 7 rows it is smooth,
+it uses every pair, and it has a direction that hurts.
+
+SECONDARY: within-row argmax hits on test (A scored 7/7 in block 24), and per-cell improvement
+counted over the 42 non-repeat (a,b) cells.
+
+DROP CONDITIONS. Each of these must be able to happen, and the script prints every one of them:
+D1 (the claim dies): if logloss(B) >= logloss(A) on test, "more history helps" is dropped. Expected
+   real risk: 49 cells, and the vii rows carry ~1/30 of the data.
+D2 (a tie is not a win): if 0 < logloss(A) - logloss(B) < 0.002 nats/pair, the result is recorded as
+   INDISTINGUISHABLE, not as a win. Block 24's 7/7-to-4/7 margin was 5-15pp against 0.2pp sampling
+   error; a 0.001-nat difference has no such room and I am not allowed to call it one.
+D3 (systemic or coincidence): B must improve on at least 18 of the 42 non-repeat cells. If the
+   aggregate gain comes from fewer cells than that, the finding is recorded as local to those cells,
+   not as "the second order of history is informative".
+D4 (the cost, if there is one): if argmax(B) drops below argmax(A) on any row, that is printed as a
+   real cost of B even if log-loss improves. A suggestion a songwriter acts on is not the same thing
+   as a better calibrated distribution and this block must not confuse them.
+
+PRE-PRINTED SAMPLE CHECK. Before fitting, print n(a,b) for all 49 cells. Any cell under 5,000 train
+counts is named here in advance as a cell where B is expected to lose; if the aggregate result is a
+win carried by cells I did not name, that is a surprise and it gets reported as one.
+
+SECOND ARM — DECADE TRANSFER (question: is the row structure time-stable, or is it a property of the
+era that made the corpus?). The slice has a decade column; measured on the first 40,000 rows it is
+populated for ~73% (2020 33%, 2010 21%, 2000 8%, 1990 5%, 1980 3%, 1970 2%, 1960 1%, 1950 0.3%,
+earlier <0.1%). Only decades with at least 2,000 songs on BOTH sides are used, so the test is not
+an empty quota from an assumption (block 23's failure).
+Design: for a pair of decades X (fit) and Y (test), fit A's row table on X only and score log-loss on
+Y only. Reference arm: the target-marginal-only model (7 numbers, no source term — block 20's scorer,
+which is the null hypothesis "you only need to know how often chords appear").
+D5 (the claim dies): if the X-fitted row table does not beat the marginal-only model on Y for a
+   majority of usable (X,Y) pairs, the claim "chord-transition structure is time-stable" is dropped.
+   Reading it the other way: if all the source information is era-specific, the row table carries no
+   more than the marginal across time, and that is a real possible outcome.
+D6: a within-decade fit-to-test-of-the-same-decade row table is printed alongside, so the transfer
+   penalty (if any) is a number and not an impression.
+
+WHAT WOULD MAKE ME STOP MID-BLOCK: an empty cell count that means the decade column is not what I
+think it is; a pair count off by more than 2% from block 24's; a metric I forgot to register before
+the fit. Any of those and the block is reported as failed-to-run, not run.
+
+NOT YET WRITTEN: music/drill/block25.py. It gets written tomorrow, against this file, and the file
+does not change after the script runs (any change is recorded as a deviation in NOTES.md, the way
+block 23 recorded the md5->row-id hash and block 24 recorded that lam=1.00 was chosen on train).

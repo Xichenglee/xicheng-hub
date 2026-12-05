@@ -1,0 +1,15 @@
+# Block 16 predictions — written BEFORE touching chordlab's score() (2026-11-18 20:0x PST)
+Change: add a destination/transition FUNCTION term, fnmove, reading the fn column the
+scorer never used: T->D 1.5, S->D 1.5, D->T 1.0, T->S 1.0, S->T 0.5, else 0. No other
+weight touched. Then re-rank every move in Bb major.
+
+P1  ii->V rises 3.5 -> 5.0 (S->D +1.5) and I->IV rises 5.5 -> 6.5 (T->S +1.0).
+    So ii->V does NOT overtake I->IV. Block 15's check FAILS.
+P2  iii->vi stays at/near the top (5.0 -> 5.0-5.5). The false leading-tone fire is not
+    a ranking artefact, it is a signal bug, and no function term repairs it.
+P3  V->I jumps 9.5 -> 11ish, because D->T pays for the same arrival RES already pays for.
+    If that happens, the term double-counts instead of adding information.
+BIGGEST: P1 failing is the useful result. If a term that names the function still cannot
+lift the commonest approach to the dominant above a move that leaves the tonic, the
+missing information is not function, it is the absence of any signal for ii->V's actual
+work (the seventh falling to the third of V, stepwise, no semitone, no tritone).

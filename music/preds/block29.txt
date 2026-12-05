@@ -1,0 +1,98 @@
+BLOCK 29 — PRE-REGISTRATION
+Written 2026-11-29 ~21:2x Manila, the night block 28 ran (before block29.py exists).
+Committed on its own, before any code, for the same reason block 25's was: the prediction has to
+be able to lose before I have a number to look at.
+
+Question block 28 left open
+---------------------------
+Block 28 changed one thing (argmax -> sampling) in one place (the a == b cells, from B) and the lock
+population fell from 574 songs to 239, mean run on repeaters from 84.4 to 1.04. P7 then failed
+outright: I had predicted the corpus's 3.438% step repeat rate would come back, and it did not,
+because the registered change could not reach the population it was measuring. A real repeat in a
+song usually arrives on a cell whose previous pair is NOT itself a repeat (c == b with a != b), and
+on those cells the hybrid still used A, whose argmax never returns the chord it was given. So the
+corpus's repeats were structurally unreachable in block 28's design and 1.83% was a ceiling imposed
+by the decoder's placement, not a measurement of the decoder's effect.
+
+Block 29 asks the question block 28 should have asked: if argmax is removed from EVERY cell, does
+the corpus's repeat rate come back? Two answers fit and they mean opposite things:
+
+  (i)  the table already contains the repeats. A's one-step mass on the self cell is near the
+       corpus's own rate at those cells, sampling lets it through everywhere, and the repeat rate
+       returns to ~3.4%. Then argmax was the only thing that could hold a chord, and block 28's
+       permanence finding survives with its scope corrected: it was never "one cell", it was every
+       cell where argmax takes one answer as final.
+  (ii) the table has flattened the repeat cells. m = 300 shrinkage pulls thin cells toward the
+       marginal, the self cell is exactly the kind of cell that gets pulled down, and sampling
+       cannot return what the table no longer contains. Then the bottleneck is the estimator and the
+       finding becomes "the record repeats; my table never learned how often."
+
+Data, split, parser, models — unchanged from blocks 25-28
+---------------------------------------------------------
+Corpus: Chordonomicon v2 first 40 MiB slice (/workspace/data/chord_part.csv, recipe in NOTES.md
+under "Corpus, re-established"). Parser, key fit >= 0.8, 500-use floor, song_key % 5 == 0 test
+split, k = 3000, m = 300, H = B when a == b else A — copied, not rewritten.
+
+TASK 1 — replication gate (no new claim is read before it passes)
+-----------------------------------------------------------------
+G1: counts and block-25 log-loss reproduce: 93,534 parsed / 64,962 strongly diatonic / 51,908
+    train / 13,054 test songs, 4,019,959 / 1,005,183 pairs, A 1.498553, B 1.454861 (1e-6).
+G2: block 27 Task 1 reproduces: A 37.895%, H 38.347%, +0.451 pp (0.05 pp tolerance).
+G3: block 28 reproduces exactly through the same code path: argmax 574 songs / 4.699% self-repeat
+    steps / mean run 4.6703 all, 84.36 on repeaters; sampling from B on a==b with seed 280 gives
+    239 songs / 1.83% / 0.038% / 1.04.
+If any gate fails: FAILED-TO-RUN. Report it, no claims, no partial credit.
+
+TASK 2 — what the table itself expects, before any generation
+-------------------------------------------------------------
+This one is deterministic and cannot be blamed on a trajectory. Population: every RAW contiguous
+test triple (a,b,c) — the block-26 population, the one that reproduced block 26 to the digit in
+block 27's P5 cross-read — with the cell counts printed per (a,b).
+
+  R_corpus = share of test steps where c == b                       (registered from block 27: 3.438%)
+  R_table  = mean over test steps of P_A(c == b | a,b)              (what one draw from A expects)
+  gap      = R_table - R_corpus                                      (the flattening, if any)
+
+Predictions
+  P1  R_corpus reproduces at 3.438% (0.05 pp tolerance). This is a gate, not a claim.
+  P2  R_table lands in [2.8%, 4.2%]. If it lands below 2.8% the shrinkage is the story and (ii)
+      above is the finding; if above 4.2% the table over-repeats and neither story is right.
+  P3  The gap is negative (the table flattens). Direction only, no size claim — block 25 taught me
+      that a per-pair average can hide a one-sided error, and this cell is thin everywhere.
+
+TASK 3 — generate with argmax removed everywhere
+------------------------------------------------
+Same 13,037 songs, same seeds, same step budget as block 27/28 (1,005,923 steps = sum(L-2)), one
+draw per step from the hybrid's own distribution H on every cell (B where a == b, A otherwise),
+never fed the truth after the first two chords. Two seeds (280, 281) as in block 28.
+
+Measured: songs that ever repeat; self-repeat steps as a share of steps; mean run all songs and on
+repeaters; and the same diagnostics block 27 used to prove the harness is honest (argmax replay
+through the identical code path must return 574 / 4.699%).
+
+Predictions
+  P4  Self-repeat steps land within 0.4 pp of R_table from Task 2. This is the trajectory-faithfulness
+      test: a sampled chain should reproduce its own table's one-step rate, and if it does not, the
+      difference is drift and is reported as such.
+  P5  Songs that ever repeat land between 150 and 900 (block 28's 239 and block 27's 574 both sit
+      inside it). If it lands above 900 the chain is producing repeaters faster than the corpus
+      does, and the entry story from block 27 needs the same scope correction.
+  P6  Mean run on repeaters lands below 3.0. Sampling can enter a repeat freely now; it should not
+      hold one. If it stays above 3.0 with argmax removed everywhere, permanence is not the decoder
+      and block 28's central reading is wrong.
+
+Drop conditions, named before the run
+  D1  If P4 misses by more than 0.5 pp, no claim about the corpus rate is made from generation at
+      all; Task 2 stands alone as a statement about the table.
+  D2  If R_table lands outside the Task-2 band, Task 3 is reported as a diagnostic only and the
+      entry becomes "the estimator, not the decoder" — a different block, with its own prereg.
+  D3  If G3 fails only on the sampling arm, the sampling code path itself is suspect and nothing in
+      Task 3 is read.
+
+The line I expect to earn (void if P2 or P6 fails)
+  "the record repeats; my table never learned how often"
+  "the record" because 3.438% is the corpus's own measured rate on 1,005,183 test steps, "my table"
+  because m = 300 shrinkage is the thing I chose, "never learned how often" because a flattened cell
+  cannot be sampled back into existence.
+
+No generation of any media. No new music fires. This block is python and a receipt.

@@ -1,0 +1,81 @@
+corpus /workspace/data/chord_part.csv  bytes 41,943,040  md5 f6075843f6ad41bdd69ef34db4e8bf5a
+script md5 3af61b2efb0af7a59d3a3fcdaf4b449e
+songs parsed 93534  strongly-diatonic 64962
+train songs 51908  test songs 13054
+train pairs 4,019,959   test pairs 1,005,183   (registered 4,019,959 / 1,005,183)
+  comparability: songs OK  pairs OK
+
+# G1 SELF-CHECK (full test set, 980,415 triples)
+  A 1.498553 (registered 1.498553)   B 1.454861 (registered 1.454861)
+  reproduce to 1e-6: YES
+
+# G2 teacher-forced argmax (980,415 triples)
+  A 37.895%  (registered 37.89)
+  H 38.347%  (registered 38.35)
+  delta +0.451 pp  (registered +0.45)
+  G2 PASS (tolerance 0.05 pp)
+
+# SEQUENCES: 13,054 test songs; non-diatonic tokens removed for generation 14,870 of 1,046,965 (1.4%)
+  songs with L >= 8 after compression: 13,037 of 13,054
+
+# G3 block-27 argmax free-run reproduction (13,037 songs, 1,005,923 steps)
+  seed-repeat songs 696  (registered 696)
+  songs that ever repeat 574 = 4.40%  (registered 574 / 4.40%)
+  S2 self-repeat 4.699%  (registered 4.699%)
+  S3 mean run all 4.6703 (registered 4.670)  on repeaters 84.36 (registered 84.4)
+  G3 PASS
+
+# TASK 2 self-cell table (raw contiguous test triples with a == b)
+  cell          n     C(a)     M(a)    T(a)      D(a)   95% CI on D (song bootstrap, seed 28)
+  I        13,106    0.387    0.364       I    -0.023   [-0.062, +0.021]
+  ii        2,490    0.323    0.287      ii    -0.036   [-0.121, +0.056]
+  iii         984    0.275    0.320     iii    +0.044   [-0.057, +0.156]
+  IV        5,406    0.222    0.210       I    -0.013   [-0.073, +0.048]
+  V         5,620    0.301    0.306       I    +0.004   [-0.048, +0.058]
+  vi        2,981    0.353    0.352      vi    -0.001   [-0.094, +0.099]
+  vii          36  (n < 100, not reported)
+
+# TASK 3 sampled free-run (13,037 songs, temperature 1, seed 280)
+  S1 songs that ever repeat 239 = 1.833%   (argmax 574 / 4.40%)
+  S2 self-repeat on generation steps 0.038%   (argmax H 4.699%, corpus 3.438%)
+  S3 mean run overall 1.0014   argmax 4.6703
+  S3 mean run on songs that ever repeat 1.04
+
+# P6 arithmetic: mean M over lockable cells 0.3344 -> 1/(1-M) = 1.502
+  opener songs (true first pair repeats): 696
+  sampled mean run on opener songs: 1.0258  (|diff| 0.476)
+
+# D4 bug gates
+  sampled steps 1,005,923 == expected 1,005,923: OK
+  lengths equal to truth: OK
+  all sampled chords inside the 7 degrees: OK
+  seed 281 S1 1.902%  vs seed 280 1.833%  gap 0.069 pp -> OK
+  argmax through the same code path: songs that repeat 574 (registered 574)  self-repeat 4.699% (registered 4.699%)
+  D4 PASS
+
+# P4 opener split (argmax H): locked vs walked, per opening cell
+  I    openers  464: locked  464  walked    0   T(a)=I
+  ii   openers   32: locked   32  walked    0   T(a)=ii
+  iii  openers   14: locked   14  walked    0   T(a)=iii
+  IV   openers   47: locked    0  walked   47   T(a)=I
+  V    openers   75: locked    0  walked   75   T(a)=I
+  vi   openers   64: locked   64  walked    0   T(a)=vi
+
+# PREDICTIONS
+  P1 T(a)==a on I/vi/ii and T(a)!=a on IV/V: HOLDS  (T: I=I, ii=ii, iii=iii, IV=I, V=I, vi=vi)
+  P2 0.25 <= C(a) <= 0.70 on I/vi/ii: HOLDS  (C: I=0.387, vi=0.353, ii=0.323)
+  P3 D(a) > 0, CI excludes 0, point in [+0.10,+0.50] on I/vi/ii: FAILS  (D: I=-0.023 [-0.062,+0.021], vi=-0.001 [-0.094,+0.099], ii=-0.036 [-0.121,+0.056])
+  walkers by opening cell: IV=47, V=75
+  P4 walkers leave on cells where T(a)!=a: HOLDS
+  P5 S1 <= 1.0%: FAILS (1.833%)
+  P6 opener mean run within +/-1.0 of 1/(1-M): HOLDS
+  P7 sampled S2 >= argmax S2: FAILS (0.038 vs 4.699)
+
+# DROP CONDITIONS
+  D1 T(a)!=a on a lockable cell: silent
+  D2 D(a)<=0.05 on all lockable cells with CI covering 0: FIRES
+  D3 sampled S1 within 1.0 pp of argmax 4.40%: silent (gap 2.57 pp)
+
+LINE: not published (P1 and P3 did not both hold).
+
+DONE.

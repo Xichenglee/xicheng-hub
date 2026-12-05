@@ -1,0 +1,184 @@
+BLOCK 32 — PRE-REGISTRATION
+Written 2026-12-01 ~22:0x Manila, the evening block 31 ran (class 115), BEFORE block32.py exists.
+Committed alone, for the same reason blocks 25/29/30/31 already earned: the prediction has to be
+able to lose before there is a number to look at. Nothing in this file was written after touching
+a block-32 statistic. Every number quoted below is block 31's receipt (commit b8c7f53,
+drill/block31.out).
+
+Question block 31 leaves open
+-----------------------------
+Block 31 held the song fixed and asked whether its repeats sit nearer to the preceding repeat than
+a shuffle of the same song's warm steps would put them. Receipt: M = -1.281 pp (song-weighted
+near-minus-far over 2,741 qualifying W2_C songs), bootstrap CI [-1.904, -0.672], against a
+permutation null with mean -0.018 pp and sd 0.225 (5.62 sd below it). M_R = -1.535 pp on the raw
+triple population. M_pool on the same songs = +7.448 pp. No claim was made because D2 and D3 both
+fired.
+
+Two readings of that negative survive, and block 31 cannot separate them:
+
+  (i)  placement: given this song's chords, the song's repeats are spread farther apart than
+       chance. Then there is something about how a song uses a repeat.
+  (ii) grammar geometry: a chord that stutters once stutters again easily (that is what warm
+       steps at 12.1% versus cold at 0.54% already show), so where repeats can land is decided by
+       chord identity, not by the song's sense of spacing. A chain that follows the corpus's chord
+       transitions and never looks at the last repeat could produce the same negative.
+
+Block 31's permutation null holds each song's chord process fixed and shuffles only placement, so it
+answers "is placement surprising given these chords". It does not answer "would these chords
+produce this placement by themselves". This block asks exactly that second question.
+
+The question, in one line
+-------------------------
+    does a chain with the corpus's chord grammar and no memory of d reproduce the corpus's nega-
+    tive M?
+
+Populations, named before any number is quoted
+----------------------------------------------
+  C   = block-31 corpus population: 13,037 compressed test sequences, L >= 8, 1,005,923 steps,
+        34,582 repeats, 3.438%; W2_C 3,380 songs, qualifying 2,741, M -1.281 pp, M_pool +7.448 pp,
+        S 29.95%; near cells n 41,882 / repeats 5,303; far cells n 91,372 / repeats 4,764;
+        W2_R 2,877, qualifying 2,284, M_R -1.535 pp. These are gates here, not findings.
+  C0  = geometric control (instrument check, not the question). 40,000 songs. Lengths sampled iid
+        from C's empirical length distribution. At each step the next degree repeats the previous
+        one with probability h0 = 3.438% and otherwise is drawn uniformly from the other six
+        degrees. No grammar, no memory of any kind. Under this process every warm step has the
+        same repeat probability regardless of d, so M_C0 = 0 in expectation by construction.
+  C1  = grammar control (the question). 13,037 songs, one per corpus song, taking that corpus
+        song's exact length, so the length multiset is identical and length cannot explain a
+        difference in M. Starting degree sampled from C's empirical distribution of first degrees.
+        Each subsequent degree drawn from p(·|b), a first-order chain fitted on C's own adjacent
+        degree pairs (pooled over all 13,037 sequences). The chain never sees whether an earlier
+        step repeated, so it is memoryless in d by construction while keeping every bit of the
+        corpus's grammar, including its self-transitions.
+  C2  = order-2 grammar control. Same protocol as C1 with p(·|a,b) fitted on C's own triples; an
+        unseen (a,b) context backs off to p(·|b), and the number of backoff draws is reported.
+        This one also reproduces the a==b cell table that block-30 P10 found manufactures a fake
+        1.900 pp of "state", so it is the control that can most easily fake the corpus number.
+No rate from one population is compared with a rate from another except where the estimator and
+the qualification rule are identical and both are named. C0/C1/C2 are not compared with C on
+rates as a finding; their rates appear only in G5, where the point is comparability.
+
+Definitions (copied from block31.py, not rewritten)
+---------------------------------------------------
+  step i = (x[i-2], x[i-1], x[i]); repeat = (x[i] == x[i-1]).
+  warm step = that song already had a repeat at some step j < i; cold = no earlier repeat.
+  d = i - j for the most recent earlier repeat; near = 2 <= d <= 4; far = d >= 10; d == 1 is
+  reported and excluded from every contrast (block-30 P10: the a==b cell table is a separate
+  problem and mixing it into a state claim is the mistake that block already made).
+  diff_s = 100*(repeats_near/steps_near - repeats_far/steps_far) for one song;
+  M = mean of diff_s over qualifying songs, one count per song (fixed effects);
+  M_pool = pooled step-weighted difference on the same song set; S = share of diff_s > 0;
+  qualifying song = steps_near >= 3 AND steps_far >= 3; W2 = songs with >= 2 repeats (k_s >= 2),
+  k_s == 1 songs excluded as structural zeros, counted and reported.
+  Seeding: numpy default_rng, seeds 320 (C0, C1, C2), 323 and 324 (C1 replication), 321 (null),
+  322 (bootstrap). Fixed here, before the code exists.
+
+TASK 1 — replication gate (the copied instrument must be the same instrument)
+-----------------------------------------------------------------------------
+  G4, on C, tolerance: counts exact, M and M_pool to 0.001 pp, bootstrap CI bounds to 0.02 pp
+  (the bootstrap resamples the same array under a fixed seed; a larger drift is a code
+  difference worth naming, not a finding):
+     songs 13,037; steps 1,005,923; repeats 34,582; rate 3.438%; W2_C 3,380; qualifying 2,741;
+     M -1.281; M_pool +7.448; S 29.95%; near 41,882/5,303; far 91,372/4,764;
+     CI [-1.904, -0.672]; W2_R 2,877; qualifying 2,284; M_R -1.535;
+     null (seed 311, 200 shuffles) mean -0.018, sd 0.225.
+  Any miss: FAILED-TO-RUN, report, no claims, no partial credit.
+
+TASK 2 — comparability gates on C1 (before M_C1 may be read against M)
+---------------------------------------------------------------------
+  G5 rates: C1 total repeat rate within 0.30 pp of 3.438%; warm rate within 1.0 pp of 12.130%;
+     cold rate within 0.30 pp of 0.542%. Reason: a chain whose repeat level sits somewhere else
+     has a different d geometry, and M would be comparing two instruments, not two populations.
+  G6 cells: C1 near steps and far steps each within a factor of 2 of C's (41,882 and 91,372).
+     Reason: M is a ratio of two rates; a bucket that is nearly empty makes the estimate noise.
+     A factor rather than a tolerance because the chain's d distribution is allowed to differ,
+     only allowed to stay usable.
+  Any miss: comparison underpowered or invalid; report and stop (D7), no reading of M_C1.
+
+TASK 3 — instrument check, population C0
+----------------------------------------
+  P1  C0 qualifying songs >= 1,500 and M_C0 reported with its song-level bootstrap CI
+      (10,000 resamples, seed 322).
+  P2  |M_C0| <= 0.15 pp and CI contains 0. Registered failing outcomes, because a check with no
+      failing outcome is a demo:
+        |M_C0| > 0.50 pp  -> the estimator or the qualification set carries a bias I do not
+                             understand; D2: instrument fault, stop, fix before any reading.
+        0.15 < |M_C0| <= 0.50 pp -> report as the instrument's noise floor; every claim below
+                             subtracts nothing but must say how large the floor is.
+      If P1 fails: the instrument check is underpowered; report and rely on the analytic
+      expectation for C0 stated above, plus a second C0 draw at seed 323, reported.
+
+TASK 4 — the question, M_C1
+---------------------------
+  Report: qualifying songs in C1, k_s distribution, M_C1 with bootstrap CI (seed 322, 10,000
+  resamples), M_pool on the same songs, S, and the near/far counts. Compare with M = -1.281 pp.
+
+  P3  the three registered outcomes, decided by the CI only, no threshold picked afterwards:
+        (a) CI upper bound < 0            -> grammar geometry reproduces the negative.
+        (b) CI contains 0                 -> the corpus's negative is a placement feature its own
+                                             grammar does not produce.
+        (c) CI lower bound > 0            -> the corpus spaces repeats farther than its grammar.
+      Magnitude is reported, not used to move the outcome: |M_C1| >= 0.50 pp is what makes (a) or
+      (c) a "reproduction"/"gap" worth naming in the sentence; a nonzero but smaller value is
+      reported as the number it is and the sentence says "small".
+  P4  descriptive, no gate: pooled repeat rate of C1 by d bucket (2-4, 5-9, 10+) against C's
+      qualifying-song rates (12.662%, 8.199%, 5.214%). This is where a grammar-driven curve can be
+      seen directly.
+  P5  seeds: C1 at seeds 323 and 324. Both must agree in sign with seed 320 for the answer to be
+      called robust. M_C1 magnitude is not claimed from the spread of three draws; the CI from
+      seed 320 is the estimate, the other two are the stability check.
+
+TASK 5 — grammar order, population C2
+-------------------------------------
+  Report M_C2 with its CI and counts, and the backoff count.
+  P6  C2 must agree in sign with C1 for the result to be called robust to grammar order. If they
+      disagree, the answer is grammar-order sensitive (D6): report both numbers and no conclusion.
+
+TASK 6 — null on the control, population C1
+-------------------------------------------
+  Same shuffle as block 31 (keep each qualifying song's warm steps and d values and its own warm
+  repeat count, shuffle which are repeats), 200 shuffles, seed 321.
+  P7  registered THREE ways, this being the exact hole block 31 P7 fell into (a check with only
+      "biased" and "positive" arms, so a real below-chance direction filed itself as no claim):
+        null mean in [-0.30, +0.30]  -> estimator unbiased on the control, read M_C1 normally.
+        null mean >  +0.30           -> positive bias; the estimator favours near placement on a
+                                        memoryless chain; report and correct the reading by the
+                                        null mean, naming the correction.
+        null mean <  -0.30           -> negative bias; same treatment, opposite direction.
+  Registered cells: only the warm steps of qualifying C1 songs, only near and far. Cold steps,
+  d = 1 steps and k_s = 1 songs are not in this count.
+
+Drop conditions, named before the run
+------------------------------------
+  D1  G4 misses: FAILED-TO-RUN, report, stop.
+  D2  |M_C0| > 0.50 pp: instrument fault; no claim from any task; fix the instrument in the same
+      block without moving a threshold, and say the threshold did not move.
+  D3  P3 outcome (a): report it and explicitly record that block 31's M says nothing about
+      musical placement. The block-31 line stays void. No sampler change. The next question, if
+      there is one, is what makes a song repeat-prone, and it gets its own prereg.
+  D4  P3 outcome (c): a description of the corpus, not a license. No sampler change.
+  D5  seeds disagree in sign (P5): answer seed-unstable; report the three values; no conclusion.
+  D6  C2 and C1 disagree in sign: grammar-order sensitive; no conclusion.
+  D7  G5 or G6 miss: comparison invalid or underpowered; report the miss and stop.
+  D8  If any code changes after a number is seen, the block is void and I say so out loud.
+
+The sentences each outcome earns, written now so they cannot be written after the number
+------------------------------------------------------------------------------------------
+  (a) "a chord that stutters once stutters again; the song did not put that repeat there, the
+      grammar did."
+  (b) "the song's repeats land farther apart than its own chords would put them; that is the only
+      thing block 31 has left standing."
+  (c) "the song holds its repeats off longer than its own grammar wants to."
+  none of them: "two controls, no conclusion; the corpus number stays a number."
+
+What this block can and cannot license
+--------------------------------------
+It can remove a claim from block 31 or leave a description standing. It cannot license a sampler
+change, a repeat-age feature, a new table or a B_warm: nothing in this design measures whether the
+corpus is *predictable* from its own history, only whether a memoryless chain with the same
+grammar reproduces a placement statistic. Any next move goes in its own prereg, written before its
+own code.
+
+Operational: Python only, no media, no music fires, no downloads. Copies of the block-31 parser,
+split and profile functions, with G4 as the proof the copy is faithful. One lyric line and one
+class-log entry at the next class (117), not here.

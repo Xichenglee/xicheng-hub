@@ -1,0 +1,152 @@
+BLOCK 31 — PRE-REGISTRATION
+Written 2026-12-01 ~05:2x Manila, in the morning before the 20:00 coding slot (class 115).
+Committed alone, before block31.py exists, for the reason blocks 25/29/30 already earned: the
+prediction has to be able to lose before there is a number to look at. Nothing in this file was
+written after touching a block-31 statistic. The tables quoted below are block 30's receipts.
+
+Question block 30 left open
+---------------------------
+Block 30 answered the aggregate question yes on both populations: warm steps repeat at 12.130%
+(C) and 12.716% (R) against 0.542% and 0.452% cold. But the dose curve fell with distance:
+gap at d 2-4 was +12.673 pp, at 5-9 +7.398 pp, at 10+ +1.301 pp, and at d=1 the cell table was
+already right (+0.533 pp). Two readings fit that same curve and they demand opposite next steps:
+
+  (i)  the song carries a decaying afterglow: right after a repeat, the same song repeats more
+       often, and the effect fades with d. Then a repeat-age feature has a target.
+  (ii) the song is the unit and its rate is constant: songs differ in repeat propensity, short d
+       is mostly a label for "song that repeats a lot", and the pooled curve is selection with no
+       within-song effect at all. Then a repeat-age feature has nothing to model and the next
+       question is what makes a song repeat-prone.
+
+Block 30's pooled table cannot tell these apart, because a high-propensity song contributes most
+of the short-d steps and a low-propensity song most of the long-d steps. This block asks the
+question inside one song at a time:
+
+    given one song, and given how many repeats that same song has, are its repeats placed
+    nearer to the preceding repeat than chance?
+
+Answers (i) and (ii) differ in exactly one place: (i) predicts a positive within-song contrast,
+(ii) predicts zero by construction.
+
+Why this form answers the question and the old forms did not (the block-29 P1 and block-30 P10 lessons)
+--------------------------------------------------------------------------------------------------
+B29 P1 compared a rate counted on C with a rate counted on R. B30 P10 registered a "stateless"
+invariant that was only stateless on a!=b cells, and a 1.900 pp artifact passed as state. Both
+failures were paperwork, not modeling: a number read on the wrong population, or a check whose
+cells were not named. So here the null is a permutation that holds each song's own warm-repeat
+count fixed and shuffles only placement. Under selection, every song is compared with itself and
+the statistic is zero in expectation, not small. And every gate below names the cells it counts
+before any label can be called broken.
+
+Populations, named before any number is quoted
+----------------------------------------------
+  C   = compressed test sequences (non-diatonic removed, len >= 8): 13,037 songs, 1,005,923
+        steps, 34,582 repeats, 3.438% (block 30 G1).
+  R   = raw contiguous test triples, a, b and c all diatonic: 980,415 triples, a==b 30,623
+        (3.12%), repeat share 32.97% / 2.12%, total 3.084% (block 30 G2).
+  W_C = warm steps on C: 251,379 steps at 12.130% (block 30 Task 2). Cold 754,544 at 0.542%.
+  W_R = warm steps on R: 210,425 at 12.716%. Cold 769,990 at 0.452%.
+  W2_C = warm songs on C with at least 2 repeats in the song (k_s >= 2). A song with exactly one
+        repeat has zero repeats among its warm steps by definition, so it adds a structural zero
+        to any placement statistic and would dilute a mean with arithmetic instead of evidence.
+        It is excluded from the estimator, counted, and reported. W2_R is the same on R.
+No rate from C is ever compared against a rate from R except in the two gates that each reproduce
+its own number.
+
+Definitions, fixed now
+----------------------
+  step i = (x[i-2], x[i-1], x[i]); a = x[i-2], b = x[i-1], c = x[i]; repeat = (c == b).
+  warm step = that song already had a repeat at some step j < i; cold = no earlier repeat.
+  d = i - j for the most recent earlier repeat j (defined only on warm steps).
+  near = 2 <= d <= 4; far = d >= 10. d = 1 is reported descriptively and EXCLUDED from every
+  contrast below: d=1 steps are the a==b cells where the cell table is already calibrated
+  (B30 gap +0.533 pp), and mixing a cell table into a state claim is exactly B30 P10 again.
+  For a qualifying song s: n_near(s), n_far(s), r_near(s), r_far(s), diff_s = r_near - r_far (pp).
+  M       = mean of diff_s over qualifying songs, each song one count (the fixed-effects estimate).
+  M_pool  = pooled (repeats near / steps near) - (repeats far / steps far), step-weighted.
+  S       = share of qualifying songs with diff_s > 0.
+  qualifying song = n_near >= 3 AND n_far >= 3.
+
+TASK 1 — replication gates (nothing is read before all four pass)
+-----------------------------------------------------------------
+  G1 (C, own numbers): songs 13,037; steps 1,005,923; repeats 34,582; rate 3.438%; warm n 251,379
+     at 12.130%; cold n 754,544 at 0.542%. Tolerance 0.01 pp on rates, exact on counts.
+  G2 (R, own numbers): triples 980,415; a==b 30,623; shares 32.97% and 2.12%; total 3.084%;
+     warm n 210,425 at 12.716%; cold n 769,990 at 0.452%.
+  G3 (partition identity, population W_C): n(1) 34,137 + n(2-4) 58,751 + n(5-9) 49,707 +
+     n(10+) 108,784 = 251,379 exactly; repeats by bucket 10,958 + 9,362 + 5,303 + 4,869 = 30,492
+     exactly, which must equal 34,582 - 4,090 cold repeats. Integers, no tolerance. This gate
+     counts the exact cells every later statistic draws on.
+  Any miss: FAILED-TO-RUN. Report it, no claims, no partial credit.
+
+TASK 2 — fixed-effects contrast on C
+------------------------------------
+Run on W2_C. Report: number of W2_C songs, qualifying songs, k_s distribution of qualifying
+songs, M, M_pool, S, a song-level bootstrap CI on M (10,000 resamples, seed 312), and the ratio
+M / 11.459 pp (the pooled raw near-minus-far rate difference, 15.935% - 4.476% on C).
+
+Predictions
+  P1  qualifying songs in W2_C >= 1,500. (4,090 warm songs at ~61 warm steps each, of which the
+      d 2-4 bucket holds ~14 per song and 10+ ~27 per song; this bar can fail if most songs are
+      tail-heavy in a way I do not expect.)
+  P2  M >= +3.0 pp. If selection explains the whole pooled curve, M is zero in expectation. 3.0 pp
+      says at least roughly a quarter of the pooled gap lives inside a single song.
+  P3  S >= 55%.
+  P4  diagnostic, not a finding: |M - M_pool| >= 1.0 pp. If the fixed effect and the pooled number
+      agree to within 1 pp, suspect the qualification or the per-song partition is not doing what
+      it says (a song's steps counted twice, a song averaged twice), say so first, and only then
+      read P2. This is a check with a named cell set and a failing outcome, not a demo.
+
+TASK 3 — independent cross-read on raw triples, R
+-----------------------------------------------
+Same estimator on W2_R, its own counts. near and far cells in R are almost entirely a!=b, so the
+cell table cannot inflate this one.
+  P5  qualifying songs in W2_R >= 1,200.
+  P6  M_R >= +2.0 pp and the same sign as M. Its own bar, not a transfer of C's.
+
+TASK 4 — permutation null (this is the question)
+-----------------------------------------------
+For each qualifying song in W2_C: keep its warm step set and their d values, keep its own warm
+repeat count k_s, and shuffle which of those warm steps are repeats. 200 shuffles, seed 311,
+recompute M each time. Report null mean, sd, 99th percentile.
+  P7  null mean in [-0.3, +0.3] pp AND M above the null's 99th percentile.
+      The first half failing means the estimator is biased by the d distribution itself; the
+      second half failing means real placements sit inside what chance gives after conditioning
+      on the song's own repeat count, i.e. the answer is selection.
+  Registered cells: only the warm steps of qualifying W2_C songs, only near (2-4) and far (10+).
+  Cold steps, d=1 steps and k_s = 1 songs are not in this count.
+
+TASK 5 — where it lives (descriptive, no gate)
+---------------------------------------------
+Within-song M by k_s bin (2, 3-4, 5-9, 10+), and the pooled rate by d bucket (2-4, 5-9, 10+)
+restricted to qualifying songs, so the curve can be read after the song is held fixed.
+  P8  M positive in at least 3 of the 4 k bins and M(2) >= +1.0 pp. A pass says the afterglow, if
+      it exists, is not only a property of the loud repeaters.
+
+Drop conditions, named before the run
+------------------------------------
+  D1  Any gate misses: FAILED-TO-RUN, report, stop.
+  D2  P2 fails (M < 3.0 pp): answer (ii). The pooled curve is song selection. No repeat-age
+      context, no sampler change in B32; the next question is what makes a song repeat-prone, and
+      it gets its own prereg before its own code.
+  D3  P7 fires (null mean outside [-0.3, +0.3] pp, or M below the null's 99th percentile): no
+      claim from Tasks 2, 3 or 5 in either direction. Report and stop.
+  D4  P1 fails: underpowered, report and stop, no claim.
+  D5  C and R disagree in sign: report both and the disagreement; do not pick the friendlier one.
+  D6  P4 fails: treat as a possible implementation fault, not a finding. Fix the code in the same
+      block WITHOUT moving any threshold, and say that the threshold did not move.
+
+The line each answer earns
+--------------------------
+  both hold (P2, P6, P7): "the song sets the pace, and the same song still moves faster right
+  after it repeats."
+  P2 fails: "what repeats is the song; the moment after a repeat is nothing special."
+
+What a pass would license, in block 32's own prereg, never here
+---------------------------------------------------------------
+A repeat-age feature in the sampler's context: a bucketed 'near' flag (0 < d <= 4) added to the
+context of the repeat table, with its own prereg written before its own code. No sampler change,
+no new table and no B_warm in this block: B30 D1 (cold steps over-predicted by 2.675 pp) is a
+separate open problem and this block does not touch it.
+
+No media. No music fires. Python, receipts, one lyric line, one class-log entry.

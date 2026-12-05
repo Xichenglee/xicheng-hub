@@ -1,0 +1,42 @@
+corpus /workspace/data/chord_part.csv  md5 f6075843f6ad41bdd69ef34db4e8bf5a  (block 29: f6075843f6ad41bdd69ef34db4e8bf5a)
+gate G1 replay: A 1.498553 B 1.454861 (registered 1.498553 / 1.454861)  n 980,415
+test songs 13,054  comp songs 13,054  L>=8 13,037  comp steps 1,005,923
+
+# Q1 two populations, same question (does c == b?)
+  raw contiguous pairs 992,466   raw triples (all three diatonic) 980,415
+  raw triple self-repeat 30,240 / 980,415 = 3.084%
+  compressed steps 1,005,923  self-repeat 34,582 = 3.438%   (block 27 printed 34,582 of 1,005,923 = 3.438%)
+  difference: comp - raw = +0.353 pp
+  reading: compression deletes non-diatonic tokens; a token deleted between b and c can
+  bring a later chord next to b and make a repeat the raw triple filter refuses. The two
+  numbers are both true and they answer different questions. P1 compared them.
+  non-diatonic tokens removed for generation 14,870 of 1,046,965
+
+# Q2 the corpus on the generation population (13,037 songs, 1,005,923 steps)
+  corpus songs that ever repeat 4,090 = 31.372%
+  corpus mean run all 1.0960  on its ever-repeaters 1.3059
+  repeats per ever-repeating song (10 = 10+): 1:710, 2:613, 3:471, 4:368, 5:228, 6:240, 7:154, 8:173, 9:119, 10:1,014
+  songs with exactly one self-repeat step: 710 = 17.4% of ever-repeaters
+  expected ever-repeat share under an independent per-step rate r:
+    r 3.08%/step, mean L-2 77.2 -> 1-(1-r)^steps = 91.1%
+    r 3.44%/step, mean L-2 77.2 -> 1-(1-r)^steps = 93.3%
+
+# Q3 decomposition of R_tableH - R_corpus on the 980,415 raw triples
+  class            n   share   corpus    E[A]    E[H]  H-corpus
+  a == b      30,623   3.12%   32.97%   3.68%  31.69%   -0.040 pp
+  a != b     949,792  96.88%    2.12%   3.20%   3.20%   +1.041 pp
+  total gap +1.001 pp   (block 29 printed R_corpus 3.084%, gapH +1.001)
+
+  self-mass by model on the non-repeat cells (a != b): corpus 2.121%  table 3.195%
+  the marginal P(c=b) is what A mixes in, and the marginal already contains the repeat
+  cells. A cannot tell 'b followed a' from 'b said twice'.
+
+# sampled run, seed 280: songs that ever repeat 11,218 = 86.047%  (block 29: 11,218 / 86.047%)
+  repeats per song (10 = 10+): 1:2,084, 2:1,984, 3:1,804, 4:1,489, 5:1,200, 6:890, 7:595, 8:378, 9:281, 10:513
+  songs with exactly one self-repeat step: 2,084 = 18.6% of the sampled repeaters
+
+  reading: 86% was the arithmetic of 77 steps at a ~4.4% per-step rate, not a lock
+  epidemic. The corpus itself sits at the same order. P5's band (150-900) was registered
+  as if 'ever repeats' still meant 'locks', which is only true under argmax.
+
+DONE.

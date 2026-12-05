@@ -1,0 +1,82 @@
+corpus /workspace/data/chord_part.csv  bytes 41,943,040  md5 f6075843f6ad41bdd69ef34db4e8bf5a
+script md5 462eb99dcf516adb638eee5282a1eab1
+songs parsed 93534  strongly-diatonic 64962
+train songs 51908  test songs 13054
+train pairs 4,019,959   test pairs 1,005,183
+
+# diagnostic (not a registered gate): log-loss A 1.498553 B 1.454861 -> code path reproduces
+
+# sequences: 13,054 test songs; songs with L >= 8: 13,037
+
+# G1 (population C, compressed test sequences L >= 8)
+  songs 13,037 (registered 13,037)
+  steps 1,005,923 (registered 1,005,923)
+  repeats 34,582 (registered 34,582)   rate 3.438% (registered 3.438)
+  G1 PASS
+
+# G2 (population R, raw contiguous test triples, a,b,c all diatonic)
+  triples 980,415 (registered 980,415)
+  a == b steps 30,623 (registered 30,623)
+  repeat share on a == b 32.97% (registered 32.97)   on a != b 2.12% (registered 2.12)   total 3.084% (registered 3.084)
+  G2 PASS
+
+# replication gates hold; reading Task 2.
+
+# TASK 2  cold/warm split, population C (n = 1,005,923)
+  cold  n    754,544  R  0.542%  meanP_H  3.217%  gap -2.675 pp
+  warm  n    251,379  R 12.130%  meanP_H  7.070%  gap +5.060 pp
+  warm share 24.99%   R_warm/R_cold 22.38x
+
+  P1 warm share in [8, 30]%: HOLDS (24.99%)
+  P2 R_warm >= 2.0 x R_cold: HOLDS (22.38x)
+  P3 |R_cold - meanP_H(cold)| <= 1.0 pp: FAILS (-2.675 pp)
+  P4 gap_warm >= 2.0 pp: HOLDS (+5.060 pp)
+
+# P5 cross-read, population R (own band, not C's numbers)
+  cold  n    769,990  R  0.452%  meanP_H  3.219%  gap -2.767 pp
+  warm  n    210,425  R 12.716%  meanP_H  7.255%  gap +5.461 pp
+  warm share 21.46% in [8, 30]%  R_warm_raw/R_cold_raw 28.11x >= 1.5x: HOLDS
+
+# TASK 3  dose curve, population C, by distance since last repeat
+  d   1  n     34,137  R 32.100%  meanP_H 31.567%  gap +0.533 pp
+  d 2-4  n     58,751  R 15.935%  meanP_H  3.262%  gap +12.673 pp
+  d 5-9  n     49,707  R 10.669%  meanP_H  3.270%  gap +7.398 pp
+  d 10+  n    108,784  R  4.476%  meanP_H  3.175%  gap +1.301 pp
+  P6 gap(1) >= 10 pp: FAILS (+0.533)
+  P7 gap(2-4) >= 2.0 pp: HOLDS (+12.673)
+  P8 gap(10+) in [-1.0, +3.0] pp: HOLDS (+1.301)
+  P9 R(1) > R(2-4): HOLDS (32.100% vs 15.935%)
+
+# TASK 4  null control, generated chain (samp_all everywhere, seed 280)
+  steps 1,005,923  repeats 44,629  rate 4.437%
+  cold  n    350,672  R  3.199%  meanP_H  3.248%  gap -0.049 pp
+  warm  n    655,251  R  5.099%  meanP_H  5.126%  gap -0.027 pp
+  d   1  n     44,082  R 32.102%  meanP_H 31.975%  gap +0.126 pp
+  d 2-4  n     84,861  R  3.090%  meanP_H  3.175%  gap -0.085 pp
+  d 5-9  n    117,955  R  3.140%  meanP_H  3.195%  gap -0.055 pp
+  d 10+  n    408,353  R  3.167%  meanP_H  3.191%  gap -0.024 pp
+  P10 |R_warm - R_cold| 1.900 pp <= 0.3  AND  |gap(1) - gap(10+)| 0.150 pp <= 0.5: FAILS
+
+# PREDICTIONS
+  P1: HOLDS
+  P2: HOLDS
+  P3: FAILS
+  P4: HOLDS
+  P5: HOLDS
+  P6: FAILS
+  P7: HOLDS
+  P8: HOLDS
+  P9: HOLDS
+  P10: FAILS
+
+# DROP CONDITIONS
+  D1 P3 fails (table misses cold steps too): FIRES
+  D2 P2 fails (answer is no; no repeat flag): silent
+  D3 P1 fails high (> 30%): silent
+  D4 P10 fires (labeler broken): FIRES
+  D5 P2 and P5 disagree in direction: silent (P2 True / P5 ratio side True)
+
+LINE VOID: "the record remembers that it already repeated; my table only remembers the last chord"
+fix licensed (repeat flag, B_warm) only if P2, P3, P4 and P10 hold: NO
+
+DONE.

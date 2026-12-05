@@ -1,0 +1,198 @@
+BLOCK 33 — PRE-REGISTRATION
+Written 2026-12-02 ~21:50 Manila, the evening block 32 was repaired (class 117), BEFORE block33.py
+exists. Committed alone. Nothing in this file was written after touching a block-33 statistic.
+Every number quoted below is a block-32 receipt (music/drill/block32_fix.out, corpus md5
+f6075843f6ad41bdd69ef34db4e8bf5a, fix script md5 0e975a20823a98643dd0d20e8b45ccd1).
+
+Where block 32 left the question
+--------------------------------
+Block 32's registered estimator fired its own instrument check: on a geometric memoryless
+population C0 that had to measure zero it returned M = -2.058 pp, because the qualifying rule
+(steps_near >= 3 AND steps_far >= 3) is defined by the repeat outcomes it then measures. The
+repair replaced the windows with fixed offsets anchored on the song's FIRST repeat: near cells
+f+2, f+3, f+4; far cells f+10, f+11, f+12; qualifying iff f+12 <= L-1. Under a memoryless
+process each cell is an independent Bernoulli and E[M'] = 0 exactly (exhaustive enumeration:
+mean 0.000000 at L=18/20/22). Repaired receipts:
+
+  C   corpus : qualifying 3,811  M' +3.088 pp  CI [+2.309, +3.866]  S 18.34%  near 14.493%  far 11.406%
+  C0  geometric: qualifying 32,717  M' +0.043  CI [-0.118, +0.203]  S 9.27%   near 3.516%   far 3.473%
+  C1  bigram : qualifying 10,757  M' -0.068  CI [-0.344, +0.214]  S 8.75%   near 3.396%   far 3.464%
+  C2  trigram: qualifying 9,419   M' +4.328  CI [+3.872, +4.781]  S 15.68%  near 7.711%   far 3.383%
+  C1 seed 323: +0.104 [-0.180, +0.388] ; C1 seed 324: -0.041 [-0.330, +0.243]
+
+Read as numbers, not findings: the repair ran after the C0 number was seen, so these are
+descriptive. This block takes them as its question.
+
+What is already visible and must not be over-read
+--------------------------------------------------
+C2's M' (+4.328) is not the corpus's (+3.088) and its near rate (7.711%) is not the corpus's
+(14.493%). But M' is a difference of two fixed-offset repeat rates, i.e. a two-point read of a
+survival curve, and a survival curve mixes two different things: how often runs start, and how
+long a run that started keeps going. Two populations can differ in M' because their run-START
+frequencies differ even with identical continuation, or because their continuation differs even
+with identical starts. Block 32 could not separate those, and comparing M' across populations
+whose overall repeat levels differ is the block-29 mistake (two true rates, two populations).
+This block separates them before comparing anything.
+
+The question, in one line
+-------------------------
+    of the repaired +3.088 pp, how much rides on what makes a repeat run START and how much on
+    what makes a run CONTINUE — and does an order-2 grammar miss the continuation of a run that
+    has already started?
+
+Populations, named before any number is quoted
+----------------------------------------------
+  C   corpus qualifying fixed-window sample: 3,811 songs; near 14.493%, far 11.406%, M' +3.088 pp,
+      S 18.34%; total repeat rate 3.438%, warm 12.130%, cold 0.542% (block-31 G4 gates).
+  C2  block-32 trigram control: generated from p(.|a,b) fitted on C's triples with backoff to
+      p(.|b); qualifying 9,419; M' +4.328; near 7.711%, far 3.383%.
+  H   model with C's own START law and C's own run-LENGTH law (both measured on C). A check
+      population: if these two laws are the whole story of the fixed-window number, M'_H must
+      land near +3.088.
+  A   model with C's START law and C2's run-LENGTH law. Isolates the continuation swap.
+  B   model with C2's START law and C's run-LENGTH law. Isolates the start swap.
+  C2m model with C2's own START law and C2's own run-LENGTH law, re-drawn at a new seed. A
+      model-family check: it must reproduce C2's +4.328 before A or B may be read against C2.
+  Start package = (p_start, fresh-degree law). p_start is the share of blocks that are repeat
+  blocks; the fresh-degree law is the empirical distribution of a newly written degree given it
+  differs from the previous one. Length law = the empirical distribution of repeat-block lengths
+  L >= 2. Nothing else is a free parameter: song lengths, first degrees and seed come from C.
+
+Definitions
+-----------
+  pi = compressed degree sequence (block-31 parser, unchanged). step i = (pi[i-2], pi[i-1], pi[i]).
+  repeat at i = (pi[i] == pi[i-1]); f = smallest i >= 2 with a repeat.
+  run R = maximal block of equal degrees; Lr = length of the block containing pi[f] (so pi[f-1]
+  is R's first element, and repeat at f+Delta <=> Lr >= Delta+2).
+  qualifying = f defined and f+12 <= len(pi)-1 (the repair's rule, applied identically to every
+  population, synthetic or not, so the estimator's selection is the same object in each).
+  c(Delta) = P(repeat at f+Delta) over qualifying songs; near = mean of c(2),c(3),c(4);
+  far = mean of c(10),c(11),c(12); diff_s = 100*(r_near - r_far)/3; M' = song mean; CI = song
+  bootstrap, seed 322, 10,000 resamples. S = share of diff_s > 0.
+  S_surv(Delta) = P(Lr >= Delta+2) over the same qualifying songs.
+  h(k) = P(Lr >= k+1 | Lr >= k), k = 1..12 — the conditional continuation hazard, level-free.
+  Seeding: numpy default_rng; 330 (H), 331 (A, and H's replication), 332 (B), 333 (C2m),
+  322 (bootstrap, fresh instance per use). Fixed here, before the code exists.
+
+TASK 1 — copy anchor (G4')
+--------------------------
+Reproduce C's repaired receipts on C: qualifying 3,811; near 14.493%, far 11.406%; M' +3.088;
+CI [+2.309, +3.866]; S 18.34%. Tolerance: counts exact, rates and M' to 0.001 pp, CI bounds to
+0.02 pp. Any miss: FAILED-TO-RUN, report, no claims, no partial credit.
+
+TASK 2 — level gates (G5')
+--------------------------
+Report total, warm and cold repeat rates for C, C2, H, A, B, C2m. M' may be compared between two
+populations only if their total repeat rates are within 0.30 pp and their warm rates within
+1.0 pp; otherwise the comparison is dropped and both levels are printed (D2). Reason: M' is a
+ratio of two rates; a different repeat level is a different d geometry and a different mixture.
+
+TASK 3 — identity: is the fixed-window number a run-length read? (P1, P2)
+--------------------------------------------------------------------------
+P1 on C: |near - mean(S_surv(2),S_surv(3),S_surv(4))| <= 0.5 pp AND |far - mean(S_surv(10..12))|
+   <= 0.5 pp. Report the later-run contribution (songs whose first run ended before f+10 and a
+   later run covers a far cell) as a number.
+P2 on C2: the same two tolerances on the trigram sample.
+Registered failing outcomes for P1 and P2 (this is the check that decides whether "run length
+explains the residual" is even a sentence I am allowed to write):
+   both pass  -> the fixed-window number IS a two-point read of the run-length survival curve in
+                 both populations, and the decomposition below is legitimate.
+   fail in one population -> that population's identity is broken; the number there is not a
+                 run-length read, the decomposition is void for that population (D3).
+   fail in both -> the statistic is measuring something else entirely; report, stop, no sentence.
+
+TASK 4 — continuation: the hazard contrast, level-free (P3)
+------------------------------------------------------------
+Report h_C(k) and h_C2(k) for k=1..12 in full (no summary that hides a non-monotone step), plus the
+ratio r(k) = h(k)/h(k-1) at k=10 and k=3.
+P3, three arms, all named now (block 31's P7 lesson: the direction I expect and the direction I
+don't):
+   (a) h_C(k) > h_C2(k) at both k=3 and k=4, AND h_C(10)/h_C(3) > h_C2(10)/h_C2(3)
+       -> "the corpus's runs continue harder and fade slower than the order-2 grammar's; the gap
+           in M' rides on continuation, not on starts."
+   (b) h_C(k) > h_C2(k) at k=3 and 4, but the two decay ratios are within 0.05
+       -> "the grammar misses the level of continuation, not its decay; a run that starts
+           continues at a lower rate than the corpus's from the first step."
+   (c) h_C2(k) >= h_C(k) at k=3
+       -> "the order-2 grammar already continues as strongly as the corpus at short range; what
+           the corpus has that the grammar does not is somewhere else (starts, or a regime beyond
+           two steps), and this block cannot place it."
+   Magnitudes are reported under each arm; the arms are decided by sign, not by magnitude.
+
+TASK 5 — the start side, described not tested (no gate)
+-------------------------------------------------------
+Report: share of songs with at least one repeat (C: 3,380/13,037 = 25.93%, block-31 G4); the
+distribution of f (in absolute position and as f/len); p_start for C, C2, H, A, B, C2m. This is
+descriptive: a fitted start law cannot be "wrong" about its own fit. Its role is to be the thing
+that is swapped in Task 6.
+
+TASK 6 — the 2x2 decomposition (P4, P5, P6)
+--------------------------------------------
+P4 (model-family check first, C2m): |M'_C2m - 4.328| <= 0.5 pp. If it misses, the two-law family
+   does not even reproduce the population it is fitted to, the 2x2 is void (D5), and only Task 3
+   and Task 4 are reported.
+P5 (sufficiency, H): M'_H in [+2.0, +4.2] (the corpus CI widened by 0.5 pp each side). Miss ->
+   D4: the two laws are not sufficient, say which direction it missed, and no "run length
+   explains it" sentence is written.
+P6 (which swap carries the number, decided only if P4 and P5 pass):
+   |M'_A - M'_H| > |M'_B - M'_H| -> the length law moves M' more than the start law: continuation
+       is the binding factor.
+   |M'_B - M'_H| > |M'_A - M'_H| -> the start law moves M' more: starts are the binding factor.
+   both <= 0.5 pp -> neither one alone moves it; whatever carries it is in the interaction
+       (a repeat block's length depending on the degree or the position it started at), and this
+       block reports that as the next question instead of a result.
+All three M' values are reported with CIs regardless of which arm fires.
+
+TASK 7 — seeds
+--------------
+C2 re-drawn at seeds 330 and 331 (the C2m check uses 333; 330 and 331 must agree with 4.328 in
+sign and within 0.5 pp for C2's level to be called stable). H re-drawn at seed 331. A sign flip
+across seeds: report both and drop the arm that flipped (D6).
+
+Drop conditions, named before the run
+------------------------------------
+  D1  G4' misses: FAILED-TO-RUN.
+  D2  a level gate misses: that M' comparison is dropped, levels printed.
+  D3  P1 or P2 fails: the run-length identification is void for that population; only Task 4 is
+      reported, and it is reported as a hazard description, not as an explanation of M'.
+  D4  P5 misses: the two laws are insufficient; no explanation sentence; name the direction.
+  D5  P4 misses: the model family is not C2's process; 2x2 void.
+  D6  a seed flips: report, drop that arm, do not average.
+  D7  any code changed after a number is seen: block void, said out loud, rerun under D8 with a
+      fresh prereg.
+
+The sentences each outcome earns, written now
+----------------------------------------------
+  (a)+(P5 pass)+(A the mover): "a run's length is the whole difference; an order-2 grammar starts
+      runs about as often but does not keep them, and the corpus's +3.088 is the length of its
+      runs seen through two fixed windows."
+  (a)+(B the mover): "the corpus starts runs where an order-2 grammar would not; the length swap
+      does not move the number."
+  (b): "the grammar's runs continue at a lower rate from the first step; the corpus's advantage is
+      level, not decay."
+  (c): "at two steps the grammar is already enough; the corpus's extra is beyond its reach in this
+      design, and the next question is what that regime is, registered before its code."
+  H misses: "two laws, one number that does not follow from them; the fixed-window statistic
+      depends on something neither the start law nor the length law carries, and I do not know
+      what yet."
+
+What this block can and cannot license
+--------------------------------------
+It can name which of two mechanisms carries +3.088 pp on the repaired statistic, and it can say
+whether that statistic is a run-length quantity at all. It cannot license a sampler change, a new
+feature for the chord tool, or any window/sampler parameter. It cannot say the corpus is
+"generated by" a grammar plus a run law: the model family here is a measurement device, and
+reproducing a two-point statistic is not reproducing a song. It says nothing about musical
+placement. Any next move gets its own prereg, written before its own code.
+
+Candidates for the next question, not registered here
+-----------------------------------------------------
+  1. degree-conditional hazard: are runs of the tonic longer than runs of vi, and is the corpus's
+     flat tail one degree's habit?
+  2. where a run starts: position in the song, and the degree/quality context just before f.
+  3. a music-making test: can the chord tool, given a run in progress, call whether it continues
+     — scored against the corpus on songs it has not seen.
+
+Operational: Python only, numpy, no media, no downloads, no bars. Parser, split, profile and the
+repaired estimator copied from block32_fix.py with G4' as the proof the copy is faithful.
+One class-log entry and one lyric line at class 118; code at the next coding slot (119).

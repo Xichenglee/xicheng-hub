@@ -1,0 +1,97 @@
+BLOCK 27 — PRE-REGISTRATION
+Written 2026-11-28 ~05:0x Manila (before block27.py exists). Committed on its own, before any code.
+
+Question the last three blocks left open
+---------------------------------------
+Block 26 found the repeat model B = P(c|a,b) beats the row table A = P(c|b) on repeat pairs
+(a == b), +14.450 pp argmax, but only in 3 of 6 scored cells, and on the full test set it is worth
++0.45 pp absolute (37.89 -> 38.35). Every one of those numbers was measured TEACHER-FORCED: the model
+was always handed the true a and b. Nobody has yet played it.
+
+So block 27 asks the question a person actually faces at the instrument:
+  if I use this hybrid to pick the next chord, and then I use its pick as my history for the pick
+  after that, does it still hold up, or does it learn to repeat itself?
+
+This is not a re-ranking inside one position. It is the same model run forward on its own output.
+The two metrics below can disagree, and the disagreement is the point.
+
+Data and split (identical to blocks 23, 25, 26 — no re-slicing, no re-splitting)
+------------------------------------------------------------------------------
+Source: Chordonomicon v2 (HuggingFace ailsntua/Chordonomicon, CC-BY-NC 4.0), first 41,943,040 bytes
+  of chordonomicon_v2.csv (= 40 MiB, the "40 MB slice" of blocks 19-26; the file was lost to a sandbox
+  wipe and re-fetched 2026-11-28 — the recipe is in NOTES.md under "Corpus, re-established").
+  md5 of the slice is recorded by the script and printed.
+Parser, key fit (>= 0.8 over 12 major rotations), 500-use nothing-removed floor, song split by
+  song_key(row) % 5 == 0 -> test: all identical to block 26's file, which is imported not rewritten
+  where possible; where copied the comments say copied-from which line.
+Registered counts, must reproduce exactly or the block is failed-to-run:
+  songs parsed 93,534 | strongly diatonic 64,962 | train songs 51,908 | test songs 13,054
+  train pairs 4,019,959 | test pairs 1,005,183
+  block-25 self-check: mean per-pair log-loss A = 1.498553, B = 1.454861, to 1e-6.
+
+Models (unchanged from block 25/26; no tuning allowed in this block)
+-------------------------------------------------------------------
+  A  P_A(c|b)      = (n(b,c) + k*P(c)) / (n(b) + k),  k = 3000, P(c) = train target marginal
+  B  P_B(c|a,b)    = (n(a,b,c) + m*P_A(c|b)) / (n(a,b) + m),  m = 300
+  H  hybrid        = B's distribution when a == b, A's distribution otherwise.
+Both argmaxes exclude the chord just played in the same way block 26's row argmax does not — stated
+plainly: A's argmax is taken over all 7 diatonic degrees with no exclusion, exactly as block 25's
+secondary metric did. No new rule is introduced.
+
+TASK 1 — teacher-forced replication (gate, not a finding)
+---------------------------------------------------------
+Population: test triples (a,b,c). Metric: argmax accuracy, i.e. share of triples where
+argmax_c P(.) equals the true c.
+Registered values from block 26: A 37.89%, H 38.35%, delta +0.45 pp.
+  G1: if the reproduced delta is off by more than 0.05 pp absolute, or either absolute number is off
+      by more than 0.05 pp, stop and report FAILED-TO-RUN, no claims.
+
+TASK 2 — free-running (the new question)
+----------------------------------------
+For each test song with diatonic degree sequence d[0..L-1] (L >= 8):
+  seed with the true d[0], d[1]. For i = 2..L-1: predict p = argmax P(.; a = d'[i-2], b = d'[i-1])
+  over the 7 degrees, where d' is the GENERATED sequence; set d'[i] = p. Nothing is ever fed the truth
+  after the seed. Accuracy at step i = (d'[i] == d[i]).
+Metrics, all over the same songs and the same steps:
+  M1  free-running per-step accuracy, H vs A.          <- the advising claim
+  M2  same as M1 but only on steps whose true history is a repeat (d[i-1] == d[i-2]); and only on
+      steps where the MODEL's own history is a repeat. Two different denominators, both printed.
+  M3  generated vs true chord-run profile: mean length of consecutive equal chords in d' against d,
+      for H and for A. A model that loops shows longer runs than the corpus.
+  M4  share of generation steps where the output equals the previous output (self-repeat rate),
+      H vs A, against the corpus's own rate on those songs.
+Paired bootstrap over TEST SONGS, 1000 resamples, seed 27, for M1 and M2.
+
+Pre-registered predictions
+--------------------------
+P1  Task 1 replicates: delta in [0.40, 0.50] pp, H ahead. If not, failed-to-run.
+P2  M1: the free-running delta (H - A) is <= 0. Predicted point: between -0.5 and -3.0 pp. The
+    hybrid's teacher-forced lead does not survive its own output.
+P3  M3: H's generated mean run length is longer than the corpus's own, and longer than A's.
+P4  M4: H's self-repeat rate exceeds the corpus rate on the same songs, while A's does not.
+P5  (pre-named losing cell, per chord) in the true-history repeat cells, H still wins on I, vi and ii
+    (block 26: +30.70 / +9.80 / +4.98 pp) and loses on iii (block 26: -1.52 pp). If iii flips to a
+    win here, block 26's cell story was a small-sample artefact and I say so.
+
+Named outcomes that would drop my claim
+---------------------------------------
+D1  free-running M1 delta strictly positive with a bootstrap interval excluding 0  -> the "it loops"
+    story is wrong; the hybrid genuinely advises under its own output. Say so plainly.
+D2  M3/M4 show no excess run length or self-repeat for H -> the loop did not happen; the mechanism I
+    named is not the mechanism.
+D3  If H loses teacher-forced but wins free-running, the two metrics are not measuring the same thing
+    and I must name which one I would act on before reading the other's number.
+D4  Bug gates (arithmetic that must balance, printed before any scored number is read):
+    - generated sequence length equals the true sequence length for every song (no early stop);
+    - every generated chord is one of the 7 degrees (no None leaking through argmax);
+    - total steps generated == sum over songs of (L - 2);
+    - teacher-forced argmax recomputed by the free-running code path with truth injected (i.e. no
+      generation) must equal Task 1's number exactly.
+
+No knobs. No retuning. If the numbers come back ugly, they get written down ugly.
+
+Line to write, if the prediction holds (written now, published only with the numbers):
+  "it agreed with the record and played itself in circles"
+Why "agreed": calibration, the log-loss column, block 25/26's real win.
+Why "record": teacher-forced means it was handed the past, not asked to make one.
+Why "circles": predicted M3/M4, runs longer than the corpus's own.

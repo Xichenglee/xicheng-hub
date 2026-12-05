@@ -1,0 +1,29 @@
+BLOCK 18 PREDICTIONS — written 2026-11-20 ~18:55 PST, BEFORE touching GT_W or running any table.
+Task: split block 17's guide-tone term by STEP SIZE (half step vs whole step) instead of paying both 1.5.
+Constraint set before running, and it is the whole point of the block: the split is credit-neutral.
+GT_HALF + GT_WHOLE must sum to 2 x 1.5 = 3.0, so no pair in the family gains or loses total
+credit relative to block 17 unless the split itself moves it. Weights are fixed here: HALF 2.0,
+WHOLE 1.0. Reasoning: if the named voice-leading rule is a real thing, a semitone into the third
+should resolve tighter than a whole tone into the third, and the tool should say so without extra
+credit being minted.
+
+Baseline (block 17, printed): V->I 12.0, I->IV 8.0, iii->vi 6.5, ii->V 6.5, vii->iii 6.0, vi->ii 6.0.
+
+P1 (the block-15/17 question, finally askable): ii->V (Cm7 -> F7, Bb down a semitone to A) rises
+ABOVE iii->vi (Em7 -> Am7, D down a whole tone to C), and stays UNDER I->IV.
+Predicted numbers: ii->V 7.0, iii->vi 6.0, I->IV 7.5. Order predicted: V->I > I->IV > ii->V > iii->vi.
+Why: half steps are ii->V and V->I only in this key's diatonic set, so the half-step pairs are the
+ones that move; but I->IV's T>S credit plus its rising bass is worth more than one extra semitone.
+
+P2 (credit-neutrality check): the SUM of the six family scores must be UNCHANGED from block 17
+(49.0 as printed). If the total moves, I minted or lost credit and the weight sum is not 3.0.
+This is the check that catches a split that is actually a raise.
+
+P3 (the ear test, which decides if I believe the table): by ear I expect ii->V to read as the
+stronger of the two, because Bb->A is the guide-tone line that sets up the dominant, while iii->vi
+moves a seventh down a whole tone to a third without the same pull. If the table says ii->V > iii->vi
+but my ear says iii->vi, the weight 2.0/1.0 split is a number that agrees with me for the wrong reason
+and gets reverted rather than tuned.
+
+Falsified if: ii->V does not clear iii->vi, or the family total does not equal 49.0, or the ear
+prefers iii->vi.

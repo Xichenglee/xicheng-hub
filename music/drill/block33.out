@@ -1,0 +1,76 @@
+====================================================================================================
+BLOCK 33 — start vs continue (music/preds/block33.txt, commit 95cb65b)
+corpus /workspace/data/chord_part.csv  md5 f6075843f6ad41bdd69ef34db4e8bf5a
+script md5 1c2c5cd634135750ec9900e43f68fe02
+copy anchor: songs 13,037/13,037  steps 1,005,923/1,005,923  repeats 34,582/34,582  PASS
+
+TASK 1 — copy anchor G4' on C (tolerance: counts exact, rates/M' 0.001 pp, CI 0.02 pp)
+   qualifying: +3811.000  want +3811.000  ok
+         near: +14.493  want +14.493  ok
+          far: +11.406  want +11.406  ok
+           M': +3.088  want +3.088  ok
+        CI lo: +2.309  want +2.309  ok
+        CI hi: +3.866  want +3.866  ok
+            S: +18.342  want +18.340  ok
+  TASK 1 PASS
+
+C2 receipt anchor (block-32 draw, seed 320 path): qualifying 9,419 (receipt 9,419), M' +4.328 (receipt +4.328)  reproduced
+
+TASK 2 — levels (total / warm after any repeat / cold before first repeat)
+  C   : total 3.438%  warm 12.130% (n 251,379)  cold 0.542% (n 754,544)  songs 13,037  with>=1 rep 4,090
+  C2  : total 3.449%  warm 4.182% (n 578,647)  cold 2.446% (n 422,662)  songs 13,037  with>=1 rep 10,337
+  H   : total 3.337%  warm 4.019% (n 574,447)  cold 2.419% (n 426,717)  songs 13,037  with>=1 rep 10,323
+  A   : total 3.431%  warm 4.151% (n 583,050)  cold 2.444% (n 424,900)  songs 13,037  with>=1 rep 10,384
+  B   : total 3.294%  warm 4.003% (n 573,450)  cold 2.361% (n 436,383)  songs 13,037  with>=1 rep 10,303
+  C2m : total 3.393%  warm 4.111% (n 581,118)  cold 2.416% (n 427,282)  songs 13,037  with>=1 rep 10,322
+  gate C/C2: d_total +0.011 pp (<= 0.3), d_warm +7.948 pp (<= 1.0)  FAIL (D2)
+  gate C/H: d_total +0.101 pp (<= 0.3), d_warm +8.111 pp (<= 1.0)  FAIL (D2)
+  gate C/A: d_total +0.007 pp (<= 0.3), d_warm +7.979 pp (<= 1.0)  FAIL (D2)
+  gate C/B: d_total +0.144 pp (<= 0.3), d_warm +8.127 pp (<= 1.0)  FAIL (D2)
+  gate C2/C2m: d_total +0.056 pp (<= 0.3), d_warm +0.070 pp (<= 1.0)  PASS
+
+TASK 3 — identity: is the fixed-window number a two-point run-length read? (P1, P2)
+  C : near 14.493% vs S_surv(2..4) 6.516% -> diff +7.977 pp
+  C : far  11.406% vs S_surv(10..12) 1.583% -> diff +9.822 pp
+  C2: near 7.711% vs S_surv(2..4) 5.492% -> diff +2.219 pp
+  C2: far  3.383% vs S_surv(10..12) 0.000% -> diff +3.383 pp
+  later-run cells: C far 1134 on 931 songs (near 1013); C2 far 956 on 759 songs (near 699)
+  P1 on C : FAIL
+  P2 on C2: FAIL
+  -> D3: identity broken in both; stop, no 'run length explains it' sentence.
+
+TASK 4 — continuation hazard h(k) = P(Lr >= k+1 | Lr >= k), k = 1..12
+  k          1       2       3       4       5       6       7       8       9      10      11      12
+  h_C    1.000   0.185   0.491   0.656   0.758   0.808   0.863   0.833   0.800   0.887   0.944   0.881
+  h_C2   1.000   0.338   0.332   0.344   0.357   0.231   0.433   0.385   0.800   0.250   0.000     nan
+  adjacent decay r(3)=h3/h2: C 2.6530  C2 0.9817
+  adjacent decay r(10)=h10/h9: C 1.1094  C2 0.3125
+  level ratio h(10)/h(3): C 1.8083  C2 0.7528  (diff +1.0555)
+  deltas h_C-h_C2: k3 +0.1587  k4 +0.3120
+  P3 arm (a): the corpus's runs continue harder and fade slower; the gap in M'
+  rides on continuation, not on starts.
+
+TASK 5 — start side (descriptive, no gate)
+  C : songs 13,037  with>=1 rep 4,090 (31.37%)  f min 2 max 702  quantiles 5/25/50/75/95 [2.0, 5.0, 12.0, 30.0, 74.0]
+      f/len quantiles ['0.022', '0.065', '0.171', '0.404', '0.863']
+  C2: songs 13,037  with>=1 rep 10,337 (79.29%)  f min 2 max 224  quantiles 5/25/50/75/95 [3.0, 10.0, 22.0, 39.0, 73.0]
+      f/len quantiles ['0.036', '0.133', '0.294', '0.537', '0.878']
+  C laws: blocks 996,719  repeat blocks 24,016  p_start 0.0241  mean rep length 2.469  fresh law [0.2499, 0.081, 0.0491, 0.2345, 0.2332, 0.1487, 0.0035]
+  C2 laws: blocks 992,300  repeat blocks 23,814  p_start 0.0240  mean rep length 2.473  fresh law [0.2487, 0.0812, 0.0488, 0.235, 0.2339, 0.1488, 0.0035]
+  H=Hrep use C's laws at seed 330/331; A = C start + C2 length; B = C2 start + C length; C2m = C2 start + C2 length at seed 333
+
+TASK 6 — 2x2 decomposition
+  M'_C +3.088 [+2.309, +3.866]  M'_C2 +4.328 [+3.872, +4.781]
+  M'_H +3.058 [+2.612, +3.515]  (rep seed 331: +3.186 [+2.719, +3.645])
+  M'_A +3.957 [+3.477, +4.410]  M'_B +3.128 [+2.680, +3.575]
+  M'_C2m +4.172 [+3.715, +4.622]
+  P4 (C2m vs C2 receipt +4.328, tol 0.5): PASS
+  P5 (H in [+2.0, +4.2]): PASS
+  P6: |M'_A-M'_H| 0.900 vs |M'_B-M'_H| 0.070
+  P6 -> the LENGTH law moves M' more: continuation is the binding factor.
+
+TASK 7 — seeds
+  C2 seed 330: qualifying 9,508  M' +4.778 [+4.316, +5.238]  stable vs receipt
+  C2 seed 331: qualifying 9,366  M' +4.335 [+3.858, +4.805]  stable vs receipt
+  H seed 330 +3.058 vs seed 331 +3.186: same sign
+====================================================================================================

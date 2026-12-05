@@ -1,0 +1,106 @@
+BLOCK 28 — PRE-REGISTRATION
+Written 2026-11-29 ~14:5x Manila (before block28.py exists). Committed on its own, before any code.
+
+Question block 27 left open
+---------------------------
+Block 27 played the hybrid forward on its own output and found a bimodal split: 574 of 13,037 test
+songs (4.40%) ever repeat a chord, those same songs stay on one chord for a mean run of 84.4 steps
+and never leave, and every one of them entered the state at step 2, because the song's true opening
+pair was already a repeat (696 songs open that way; 574 lock, 122 walk away). A never enters: it
+never returns the chord it was given. Nothing bigger came out of it: +0.70 pp free-running, and the
+hybrid's teacher-forced lead of +0.45 pp stays small because repeats are 3.4% of steps.
+
+Block 27 named the lock a fixed point but never asked what makes it a fixed point. Two causes fit
+the same output and predict different numbers:
+
+  (i)  the record itself holds. P(next == a | a, a) in the corpus is high, the model is imitating
+       faithfully, and permanence comes only from argmax on a real tendency.
+  (ii) the model over-commits. Its self-mass on the (a,a) cell is far above the corpus's own rate,
+       because the cell is thin and the m = 300 shrinkage pulls it toward something, and argmax then
+       turns a mild preference into an absorbing state.
+
+Same for the decoder. Argmax is deterministic, so a cell that prefers "stay" even 0.51 locks forever.
+Sampling from the same distribution would not.
+
+So block 28 asks: is the lock in the counts or in the decoder?
+
+Data, split, parser, models — unchanged from blocks 25/26/27
+-----------------------------------------------------------
+Corpus: Chordonomicon v2 first 40 MiB slice (/workspace/data/chord_part.csv, recipe in NOTES.md
+under "Corpus, re-established"). Parser, key fit >= 0.8, 500-use floor, song_key % 5 == 0 test
+split, k = 3000, m = 300, H = B when a == b else A — all copied, not rewritten.
+Registered counts that must reproduce or the block is failed-to-run:
+  songs parsed 93,534 | strongly diatonic 64,962 | train songs 51,908 | test songs 13,054
+  train pairs 4,019,959 | test pairs 1,005,183
+  block-25 self-check: log-loss A 1.498553, B 1.454861, to 1e-6.
+
+TASK 1 — replication gate (no claims read before it passes)
+-----------------------------------------------------------
+G1: counts and log-loss reproduce as above.
+G2: block 27's Task 1 reproduces: A 37.895%, H 38.347%, delta +0.451 pp (tolerance 0.05 pp).
+G3: block 27's generation diagnostics reproduce: 13,037 songs, 696 seed-repeat songs, 574 songs that
+    ever repeat, mean run 4.670 over all songs and 84.4 over the 574 (tolerance 0.1).
+If any gate fails: FAILED-TO-RUN, report it, no claims.
+
+TASK 2 — the counts: corpus rate vs model mass on the self cell (no generation)
+-------------------------------------------------------------------------------
+Population: every test triple (a,b,c) with a == b, from the RAW contiguous sequence (block-26
+population, the same one that reproduced block 26 to the digit in block 27's P5 cross-read). For
+each of the 7 degrees a with n(a,a) >= 100:
+  C(a) = share of those triples whose c == a                  (what the record does)
+  M(a) = P_B(c == a | a, a)                                   (what the model says)
+  T(a) = argmax_c P_B(c | a, a)                               (what argmax answers)
+  D(a) = M(a) - C(a)                                          (commitment gap)
+Printed for all 7 cells with n, plus a bootstrap CI on D(a) over test songs (1,000 resamples, seed 28).
+
+Predictions
+  P1  T(a) == a for a in {I, vi, ii} and T(a) != a for a in {IV, V}. iii and vii are recorded as
+      read, no prediction (block 26 gave iii a negative delta and vii a tiny n).
+  P2  For I, vi, ii: 0.25 <= C(a) <= 0.70. The corpus leans, it does not hold. If C(a) is above
+      0.70 the record itself is nearly absorbing here and my "lean" language is wrong.
+  P3  For I, vi, ii: D(a) > 0 with the CI excluding 0, point between +0.10 and +0.50. The model
+      over-commits on this cell and the gap is what argmax converts into permanence.
+  P4  The 122 opener songs that walk away do so on cells where T(a) != a, i.e. on the same table
+      answer, not on a random escape. Report the per-cell split of locked vs walked.
+
+TASK 3 — the decoder: free-run the same 13,037 songs with sampling instead of argmax
+-------------------------------------------------------------------------------------
+Same seeds (true d[0], d[1]), same songs, same H distribution, same 1,000-step-per-song budget.
+Only the decoder changes: at each step draw c from P_B(c | a, b) (a == b, the only place H differs
+from A) using one fixed numpy Generator seed 280, one draw per step in song order. Temperature 1,
+no top-k, no rejection of the previous chord, nothing added.
+Metrics, same definitions as block 27 so the numbers are comparable:
+  S1  songs that ever repeat a chord (block 27 argmax: 574 of 13,037 = 4.40%)
+  S2  self-repeat rate over generation steps (argmax H: 4.699%; corpus 3.438%)
+  S3  per-song mean run length, overall and on the songs that ever repeat (argmax: 4.670. / 84.4)
+Predictions
+  P5  S1 collapses: <= 1.0% of songs (vs 4.40%).
+  P6  S3's mean run on opener songs lands within +/- 1.0 step of 1/(1 - mean M(a)) over the three
+      lockable cells. This is arithmetic, stated before the numbers: geometric waiting time.
+  P7  S2 rises slightly rather than falling, because the corpus's own rate (3.438%) is what the
+      distribution is calibrated to; the argmax H's 4.699% was itself an artefact of deterministic
+      answers on repeat cells.
+
+Named outcomes that would drop my claim
+---------------------------------------
+D1  T(a) != a for any of I, vi, ii -> the fixed-point story is wrong and the locks come from a path
+    I have not found. Say it plainly, and do not write the line.
+D2  D(a) <= 0.05 for all three lockable cells with CIs covering 0 -> the model is faithful, the
+    record itself holds; the claim shifts to "the corpus absorbs here, argmax only makes it visible".
+D3  S1 within 1.0 pp of 4.40% under sampling -> the mass really is degenerate, the decoder is not
+    the cause, and the finding becomes "the distribution itself will not let go".
+D4  Bug gates, printed before any S-number is read:
+    - sampled sequences are the same length as the true sequences (no early stop);
+    - every sampled chord is one of the 7 degrees;
+    - total sampled steps == sum over songs of (L - 2);
+    - a second sampling pass with seed 281 must land within 0.5 pp of S1 from seed 280 (the sampling
+      claim cannot rest on one RNG draw).
+    - argmax free-run recomputed through the sampling code path (temperature -> 0, i.e. argmax)
+      must reproduce 574 and 4.699% exactly.
+
+No knobs, no retuning. Ugly numbers get written down ugly.
+
+Line written now, published only if P1 and P3 hold:
+  "the record only leans toward staying; my argmax is what holds it down"
+Why "only leans": C(a), the corpus's own rate on the same cell.
+Why "argmax": the sampled run in Task 3, and D(a) naming the gap argmax has to work with.

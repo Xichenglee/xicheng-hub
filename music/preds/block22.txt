@@ -1,0 +1,44 @@
+BLOCK 22 - pre-registration. Written BEFORE the script ran. 2026-11-24, evening (class/music block later tonight, day 100).
+
+Question, stated as block 21 left it: "any change to the tool that does not move the eight cells is
+decoration." So this block does not add a term to find out whether terms help. It asks the one thing
+the arc has been circling: can a source-aware scorer beat a table that knows nothing but how often the
+target appears? Block 20's answer was +0.785 (target frequency) against the tool's +0.485 on the
+conditional column. If my new scorer cannot clear +0.785, then resolution credit as I have modelled it
+is decoration and the honest default chord suggestion is the seven-number table.
+
+The eight cells, from block 21's output, with their signs (residual = observed % minus fitted %):
+  positive: IV->I +21.6 (549,563 uses), V->I +12.1
+  negative: IV->IV -20.8, V->V -20.6, I->I -20.4, vi->vi -12.5, iii->V -14.2, iii->I -14.5
+Read as habits, not numbers: (a) the corpus will not sit still - it leaves the chord it is on, and
+that costs it on the repeats; (b) it walks home from the chords that lean, and IV leans hardest;
+(c) iii is a launchpad that nothing lands on.
+
+Candidate scorer, three knobs, values fixed from the residuals before any fitting:
+  score(a,b) = P(b)                       target frequency, block 20's table, unweighted
+             - 1.0 * P(b) * [a = b]       the repeat penalty (applies to 4 of the 8 cells at once)
+             + 1.0 * P(b) * [a in {IV,V} and b = I]   the cadential pull
+             - 0.5 * P(b) * [a = iii]     iii is a launchpad, not a landing
+One number out: Spearman against P(b|a) on all 42 diatonic pairs, same slice, same parser, same keyfit,
+same 500-use floor. No knob search, no second pass with adjusted weights.
+
+P1 (the claim): the three-knob scorer beats the target-only table, i.e. rho > +0.785. Registered
+because the alternative is the more useful finding and I would rather lose to it on record.
+P2 (which knob carries it): the repeat penalty alone recovers more total residual mass than the other
+two combined, because one knob absorbs 74pp of the 156pp spread across the eight cells. The cadence
+knob moves the single cell that flips sign most completely, IV->I, but on the 42-pair ranking it gains
+less than the repeat knob does.
+P3 (order of work, and why): the cadence knob is tested first because it is the musical claim this arc
+is about - a chord that leans should resolve, and IV leans hardest. The repeat knob is tested second
+because it is mass, not music. If the order changes the result I say so.
+P4 (where it will still lose): the iii cells stay under-fitted. iii appears rarely enough that a
+-0.5 launchpad penalty cannot clean up iii->I and iii->V without dragging the rest, and I expect the
+worst residual after all three knobs to still be one of those two.
+P5 (do not chase): no knob tuning after the Spearman is printed. If the weights above lose, the block's
+result is "the tool's idea loses to a frequency table" and that stands. The only thing allowed after
+the number is a fresh pre-registration for the next block.
+
+Falsifier I accept: P1 wrong means the check that matters is not "is the source modelled well" but
+"was there anything to model at that resolution to begin with", and the tool's default becomes the
+frequency table. I will print each cell's use count and keep the 500-use floor, so a rare-cell blip
+cannot become the finding.

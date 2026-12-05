@@ -1,0 +1,47 @@
+corpus /workspace/data/chord_part.csv  bytes 41,943,040  md5 f6075843f6ad41bdd69ef34db4e8bf5a
+script md5 57d8e194433480dbf6c201a1f1bc8123
+test songs 13,054   songs with L >= 8: 13,037
+
+# G4 (replication of block 31 on population C; tolerances as registered)
+         songs  got 13,037  want 13,037  ok
+         steps  got 1,005,923  want 1,005,923  ok
+       repeats  got 34,582  want 34,582  ok
+          rate  got +3.4378  want +3.4380  |d| 0.0002 tol 0.01  ok
+        warm n  got 251,379  want 251,379  ok
+     warm rate  got +12.1299  want +12.1300  |d| 0.0001 tol 0.01  ok
+        cold n  got 754,544  want 754,544  ok
+     cold rate  got +0.5420  want +0.5420  |d| 0.0000 tol 0.01  ok
+          W2_C  got 3,380  want 3,380  ok
+          k1_C  got 9,657  want 9,657  ok
+    qualifying  got 2,741  want 2,741  ok
+             M  got -1.2805  want -1.2810  |d| 0.0005 tol 0.001  ok
+        M_pool  got +7.4479  want +7.4480  |d| 0.0001 tol 0.001  ok
+             S  got +29.9526  want +29.9500  |d| 0.0026 tol 0.01  ok
+        near n  got 41,882  want 41,882  ok
+        near r  got 5,303  want 5,303  ok
+         far n  got 91,372  want 91,372  ok
+         far r  got 4,764  want 4,764  ok
+         CI lo  got -1.9040  want -1.9040  |d| 0.0000 tol 0.02  ok
+         CI hi  got -0.6724  want -0.6720  |d| 0.0004 tol 0.02  ok
+          W2_R  got 2,877  want 2,877  ok
+  qualifying R  got 2,284  want 2,284  ok
+           M_R  got -1.5354  want -1.5350  |d| 0.0004 tol 0.001  ok
+     null mean  got -0.0179  want -0.0180  |d| 0.0001 tol 0.02  ok
+       null sd  got +0.2249  want +0.2250  |d| 0.0001 tol 0.02  ok
+  G4 PASS
+
+# G4 holds; the copied instrument is the block-31 instrument. Reading Task 2.
+
+# generation setup  lengths min 9 max 1167 mean 79.16   first-degree distribution [0.526, 0.062, 0.015, 0.125, 0.082, 0.189, 0.001]   h0 0.03438
+# bigram fit  pairs 1,018,960  rows with zero count 0
+  self-transition p(b|b) [0.0573, 0.0341, 0.0216, 0.027, 0.0282, 0.0223, 0.0129]
+# trigram fit  contexts seen 49 / 49  backoff for the rest
+
+# TASK 3  instrument check, population C0 (geometric, memoryless by construction)
+  songs 40,000  steps 3,089,288  repeats 106,457  rate 3.446%
+  W2 27,066  k1 12,934  qualifying 25,867
+  M_C0 -2.058 pp    CI [-2.159, -1.954]  10,000 resamples seed 322
+  M_pool -0.338   S 23.17%
+  P1 qualifying >= 1,500: HOLDS
+  P2 |M_C0| <= 0.15 and CI contains 0: FAILS
+  D2 FIRES: |M_C0| 2.058 > 0.5 -> instrument fault; no claim from any task.

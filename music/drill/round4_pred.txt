@@ -1,0 +1,10 @@
+# Round 3, predicted BEFORE running the tool (Nov 15 03:20 Manila). Key: D major (seed 20261115).
+# Two columns this time, asked as two different questions after class-78/block-12 lesson:
+#   Q1 = where does the SCORE say it most wants to close (TR, LT, fifth-down, RES)
+#   Q2 = the tool's #2, which my note says is mostly smoothness (common tones)
+#   1. iii -> #1 vi (bass down a fifth F#->B, CT 2)      #2 I (CT 3 F#,A,C# + tonic RES)
+#   2. IV  -> #1 I  (CT 2 + RES, plagal)                #2 vi (CT 3 B,D,F#; tie with ii broken by sort)
+#   3. vii -> #1 I  (TR C#-G resolves into D/F#, LT G->F#)  #2 vi (LT G->F# again, CT 1)
+#   4. vi  -> #1 V  (LT D->C#, semi 2)                  #2 I (CT 3 D,F#,A + RES)
+#   5. V   -> #1 I  (TR + LT + RES, the one I trust)    #2 vi (LT E->D and C#->B; flag: control may not be unloved)
+#   6. iii -> #1 vi                                     #2 I   (repeat of pair 1; the generator drew iii twice)

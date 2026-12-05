@@ -1,0 +1,63 @@
+BLOCK 24 - pre-registration. Written BEFORE the script runs. 2026-11-26, afternoon
+(class 103 slot tonight). Registered outcome, both directions, fixed here.
+
+Where block 23 left it, in its own words: "only the three rows where corpus and model disagree
+(after ii -> V 29.1 vs I 19.5; after iii -> vi 35.9 vs I 10.6; after vi -> IV 34.8 vs I 16.1),
+and the acceptance test must be within-row argmax on held-out songs, never a global rho."
+
+One thing block 23's own numbers make plain and that I did not write down: the "table" (base) is
+P(b) with no row conditioning at all, so it answers the SAME chord from every source. The knob-free
+model cannot see the previous chord. Everything the model does with the previous chord comes from
+three hand-set knobs. So block 24 is not a search for a cleverer weight. It is one question:
+
+  does the source chord carry usable information beyond the global exit distribution,
+  measured the only way that matters - does it change the chord I would play next?
+
+DESIGN, fixed before running (same slice /tmp/chord_part.csv, same parser, same keyfit >= 0.8,
+same 500-use floor, same song split md5(id) % 5 == 0 -> TEST, so block 23 and block 24 are
+comparable row for row):
+
+  P_glob(b)      = P(b) fitted on TRAIN, as block 23 (row-uniform)
+  P_row(b | a)   = TRAIN transition counts for source a, shrunk toward P_glob:
+                   (n_a * P_obs_train(b|a) + k * P_glob(b)) / (n_a + k),  k = 3000 counts, fixed now
+  P_mix(b | a)   = (1 - lam) * P_glob(b) + lam * P_row(b | a), lam in {0.30, 0.60, 1.00}
+
+  lam is CHOSEN on TRAIN ONLY, by an internal song split: train songs with md5(id) % 2 == 0 fit,
+  md5(id) % 2 == 1 evaluate, comparing argmax hits over the 7 source rows. Test songs are never
+  seen by the choice. If the internal split cannot separate the three lam values (all three tie on
+  argmax), the DEFAULT is lam = 1.00 by a rule written now: when two models predict the same
+  suggestions on unseen rows, the one that uses the observed row directly is the one I can explain
+  to a songwriter. Ties are resolved by a rule, not by trying the test set.
+
+METRIC (single acceptance metric, fixed): argmax hits out of 7 source rows, computed on TEST songs
+only, against TEST observed row conditionals. No global rho decides anything in this block. A rho
+may be printed, but it is not the verdict.
+
+P1 (the claim): the lam chosen on train beats the row-uniform model on that metric out of sample,
+i.e. TEST argmax >= 6/7 where the row-uniform model scores 4/7. Registered as the claim because
+block 23's own table says the source chord should matter, and I want to be held to a number.
+P2 (the three rows): the rows that flip are exactly ii, iii and vi - the three block 23 flagged.
+From ii the corpus leaves by V, from iii by vi, from vi by IV. If the flip happens elsewhere
+instead, the term is doing something I did not model and the block's result is the surprise, not
+the pass.
+P3 (size of the win): I predict row conditioning fixes at most the three rows and no others,
+because every other row already has its own top option as the global top option (I). If it fixes
+five or more, then either the global table's top option is not I in this slice - contradicting
+block 22/23 - or there is leakage. Report which.
+P4 (honest check): from every source row in the TEST split, print n_a (test uses) beside the
+train n_a. If a flipped row has fewer than 500 test uses, the flip is noise on a small row and I
+say so instead of banking the hit.
+
+FALSIFIER I ACCEPT, named now: if the chosen lam scores <= 4/7 on TEST argmax (no better than the
+row-uniform model), the claim is dead and the honest conclusion is that the corpus row does not
+improve the suggestion on unseen songs; the model stays as block 22 wrote it, knobs included,
+and no further term is added this week. A 5/7 or a tie is also a loss for P1 as registered -
+I do not get to call a tie "directionally better".
+
+DO NOT CHASE: no knob re-tuning, no second split ratio, no re-registering after seeing TEST, no
+"lam 0.9 might be better". If the numbers land between, the result is the interval and I say it.
+
+Theory note to fill after the run: what row conditioning actually buys, and what it costs when the
+source row is rare.
+
+Line, written on purpose, to be written after the numbers - not before.

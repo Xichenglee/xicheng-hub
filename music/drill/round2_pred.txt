@@ -1,0 +1,8 @@
+# Round 2, predicted BEFORE running the tool (Nov 14, block 10). Key: C major.
+# Question: which chord does chordlab rank #1 as the next move, and why by signal.
+G7     -> C      (ti->do + re->do, bass down a fifth; the one move I already trust: 9.5)
+Dm7    -> G7     (bass down a fifth D->G, ii->V is the standard pull)
+Fmaj7  -> Am7    (3 common tones A,C,E beat Em7's single E; bass F->A is a third, not a fifth)
+Am7    -> Dm7    (circle move, bass down a fifth A->D, common tones A,C)
+Em7    -> Am7    (bass down a fifth E->A, common tones E,G)
+Cmaj7  -> Fmaj7  (bass down a fifth C->F, common tones C,E)

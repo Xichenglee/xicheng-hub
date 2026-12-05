@@ -1,0 +1,44 @@
+BLOCK 21 - pre-registration. Written BEFORE the script ran. 2026-11-23, morning (class slot later today).
+
+Question: block 20 produced a 7x7 conditional table P(b|a) and a target-only scorer that beat my tool
+(+0.785 vs +0.485). Next question is not "which term is missing" but "does the source matter at all":
+fit log P(b|a) = u + s_a + t_b, then the same with the pair interaction, and ask whether the residual
+after source + target effects is anything my signals can name.
+
+Structural note I am writing down before fitting, because it decides the test:
+with rows normalized to sum to 1, the source effect s_a is a per-row scale that normalization removes.
+So the additive model IS the target-only scorer of block 20, and the interaction term is exactly the
+claim "row a's shape is not the global target distribution". The likelihood-ratio test of interaction
+vs additive (G, df = 36) is therefore a test of whether any source has its own habits, not a test of
+the tool.
+
+Instrument: same Chordonomicon 40MB slice, same parser, same keyfit (fit >= 0.8), major only,
+93,534 songs / 5,025,142 pairs, same 7x7 table from block 20. Fit on counts (log-linear, row totals
+as observed, then row-normalize the fitted values). Residual = observed %, minus fitted %, per cell.
+Tool column: chordlab.score() with block 18's GT split, unchanged so the comparison stays comparable.
+
+P1 (source matters, statistically): G for the interaction is large against df = 36 (I expect it more
+than an order of magnitude above df), so the answer to "does the source matter" is yes. Registered
+because the honest alternative - s_a and t_b explain it all - is what a 47.2% IV->I cell is supposed
+to falsify, and I want the discipline of saying so before the number.
+
+P2 (how many cells carry it): the interaction is concentrated, not spread. 8 or fewer of the 49 cells
+carry >= 80% of the total G. If it spreads across 20+ cells the table is denser than I think and the
+"handful of moves" story in block 20's notes is wrong.
+
+P3 (which sign): the largest positive residuals are all landings on I (IV->I, ii->I and V->I among
+them), and the largest negative residuals are the vii-landing cells that the target-only model
+over-predicts on the basis of vii's rare appearances. The single largest positive residual is IV->I.
+
+P4 (can my signals name the residual): ranking cells by residual and by chordlab.score() gives a
+Spearman near zero (|rho| < 0.3) on the 42 diatonic pairs. If it is strongly negative the tool is
+systematically pricing the deviations backwards, which would be the more useful finding.
+
+P5 (do not chase): I will not touch the raw-count column this block. It moved between blocks
+(+0.124 -> +0.166) on identical inputs, so it is a comparison bug, not a discovery, and pinning it is
+its own block with its own pre-registration.
+
+Falsifiers I accept: P1 wrong means the source does not matter and the target-only scorer is not just
+competitive but sufficient. P4 wrong in either direction is a real result; I report it as one and do
+not re-run until it comes out the way I wanted. I will also print the cell count behind each of the
+top residuals and drop any pair with fewer than 500 uses, so a 0.2% blip cannot become "the finding".

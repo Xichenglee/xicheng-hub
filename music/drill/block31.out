@@ -1,0 +1,79 @@
+corpus /workspace/data/chord_part.csv  bytes 41,943,040  md5 f6075843f6ad41bdd69ef34db4e8bf5a
+script md5 431a2f804eab87544cfbec31b9ae0cd9
+test songs 13,054   songs with L >= 8: 13,037
+
+# G1 (population C, compressed test sequences L >= 8)
+  songs 13,037 / 13,037   steps 1,005,923 / 1,005,923   repeats 34,582 / 34,582   rate 3.438% / 3.438
+  warm n 251,379 / 251,379 at 12.130% / 12.13
+  cold n 754,544 / 754,544 at 0.542% / 0.542
+  G1 PASS
+
+# G2 (population R, raw contiguous test triples, a,b,c diatonic)
+  triples 980,415 / 980,415   a==b 30,623 / 30,623   share a==b 32.97% / 32.97   a!=b 2.12% / 2.12   total 3.084% / 3.084
+  warm n 210,425 / 210,425 at 12.716% / 12.716   cold n 769,990 / 769,990 at 0.452% / 0.452
+  G2 PASS
+
+# G3 (partition identity, population W_C; integers, no tolerance)
+  n by bucket {1: 34137, '2-4': 58751, '5-9': 49707, '10+': 108784}  sum 251,379 / 251,379
+  repeats by bucket {1: 10958, '2-4': 9362, '5-9': 5303, '10+': 4869}  sum 30,492 / 30,492   total - cold = 34,582 - 4,090 = 30,492
+  G3 PASS
+
+# gates hold; reading Task 2.
+
+# TASK 2  fixed-effects contrast, population W2_C
+  W2_C songs (k_s >= 2) 3,380   k_s == 1 songs excluded as structural zeros 9,657
+  qualifying songs (n_near >= 3, n_far >= 3) 2,741
+  k_s of qualifying songs: min 2 median 5 max 130
+  near cells n 41,882 repeats 5,303   far cells n 91,372 repeats 4,764
+  M (song-weighted) -1.281 pp   M_pool (same song set) +7.448 pp   S(diff>0) 29.95%
+  bootstrap CI on M (10,000 resamples, seed 312) [-1.904, -0.672] pp
+  M / 11.459 pp = -0.112
+
+  P1 qualifying >= 1,500: HOLDS (2,741)
+  P2 M >= +3.0 pp: FAILS (-1.281)
+  P3 S >= 55%: FAILS (29.95%)
+  P4 |M - M_pool| >= 1.0 pp: HOLDS (8.728)
+
+# TASK 3  cross-read, population W2_R
+  W2_R songs 2,877   qualifying 2,284   M_R -1.535 pp   S_R 29.64%
+  P5 qualifying >= 1,200: HOLDS (2,284)
+  P6 M_R >= +2.0 pp and same sign as M: FAILS (-1.535)
+
+# TASK 4  permutation null (own warm step set + own d values + own warm repeat count, 200 shuffles, seed 311)
+  null mean -0.018 pp   sd 0.225   99th pct +0.552 pp
+  M -1.281 pp   z -5.62   M above 99th pct: False
+  P7 null mean in [-0.3, +0.3] and M above 99th pct: FAILS
+
+# TASK 5  within-song M by k_s bin, and pooled rates by d bucket on qualifying songs
+  k_s   2  songs   530  M  -1.431 pp
+  k_s 3-4  songs   758  M  -2.889 pp
+  k_s 5-9  songs   770  M  -2.915 pp
+  k_s 10+  songs   683  M  +2.464 pp
+  pooled by d, qualifying songs only:
+  d 2-4  n    41,882  R 12.662%
+  d 5-9  n    41,311  R  8.199%
+  d 10+  n    91,372  R  5.214%
+  P8 M positive in >= 3 of 4 bins and M(2) >= +1.0 pp: FAILS
+
+# PREDICTIONS
+  P1: HOLDS
+  P2: FAILS
+  P3: FAILS
+  P4: HOLDS
+  P5: HOLDS
+  P6: FAILS
+  P7: FAILS
+  P8: FAILS
+
+# DROP CONDITIONS
+  D1 any gate missed: silent (all passed)
+  D2 P2 fails -> answer (ii), selection: FIRES
+  D3 P7 fires -> no claim either way: FIRES
+  D4 P1 fails -> underpowered: silent
+  D5 C and R disagree in sign: silent
+  D6 P4 fails -> implementation fault check: silent
+
+LINE VOID
+  "what repeats is the song; the moment after a repeat is nothing special."
+
+DONE.
