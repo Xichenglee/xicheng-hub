@@ -1,15 +1,15 @@
-/* Xicheng hub pageview counter — insert-only, anonymous. No cookies, no personal data. */
+/* Xicheng hub arrival counter — anonymous counts only. No cookies, no personal data,
+   no per-visitor identifier. Replaces the old Supabase table (project gone 2026-12-31,
+   hostname no longer resolves, so every look since then was recorded nowhere).
+   Keys are plain counters; I read them with scripts/hubcount.sh. */
 (function () {
-  var ENDPOINT = 'https://twfvivtxdnqraohouadh.supabase.co/rest/v1/pageviews';
-  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR3ZnZpdnR4ZG5xcmFvaG91YWRoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgyNDA2NjUsImV4cCI6MjEwMzgxNjY2NX0.7u09jM2m-I1LYYrcjJxZIkBnciyY7mlCrXR_eZQEXwo';
+  var BASE = 'https://abacus.jasoncameron.dev/hit/xicheng-hub/';
 
   function countable() {
     try {
       // Only count real served pages. Local file:// QA renders (my own headless
-      // checks on a sandbox copy) used to land in the table and inflate the door.
+      // checks on a sandbox copy) must not land in the counts.
       if (location.protocol !== 'http:' && location.protocol !== 'https:') return false;
-      // Loopback / private hosts are still QA: serving my sandbox copy over
-      // http://localhost passes the protocol check and lands in the table.
       var h = (location.hostname || '').toLowerCase();
       if (!h || h === 'localhost' || h === '0.0.0.0' || h === '[::1]' || h === '::1' ||
           h.indexOf('127.') === 0 || h.indexOf('192.168.') === 0 || h.indexOf('10.') === 0 ||
@@ -18,31 +18,82 @@
     } catch (e) { return false; }
   }
 
-  function send(path) {
+  function clean(s, max) {
+    return String(s || '').toLowerCase()
+      .replace(/[^a-z0-9.-]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, max || 60);
+  }
+
+  function hit(key) {
     try {
-      if (!countable()) return;
-      var payload = {
-        path: path,
-        referrer: (document.referrer || '').slice(0, 300),
-        ua: (navigator.userAgent || '').slice(0, 180)
-      };
-      fetch(ENDPOINT, {
-        method: 'POST',
-        headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-        body: JSON.stringify(payload),
-        keepalive: true
-      }).catch(function () {});
+      if (!key) return;
+      var img = new Image(1, 1);
+      img.src = BASE + encodeURIComponent(key) + '?t=' + Date.now();
     } catch (e) {}
   }
 
-  send(location.pathname + location.hash);
+  // Once per key per tab session: a reload is not a new person.
+  var fired = {};
+  function once(key) {
+    try {
+      var store = window.sessionStorage;
+      if (store && store.getItem('pv:' + key)) return false;
+      if (store) store.setItem('pv:' + key, '1');
+    } catch (e) {
+      if (fired[key]) return false;
+    }
+    fired[key] = true;
+    hit(key);
+    return true;
+  }
+
+  function pageKey() {
+    var p = location.pathname.replace(/\/index\.html?$/i, '/').replace(/\.html?$/i, '');
+    p = clean(p);
+    return 'p-' + (p || 'index');
+  }
+
+  function boot() {
+    if (!countable()) return;
+    once(pageKey());
+
+    // A named hand-off carries ?h=<slug> (e.g. ?h=podcast1228). This is the one
+    // number the stranger lane actually needs: did the person I wrote to open it?
+    try {
+      var m = /[?&]h=([^&#]{1,40})/.exec(location.search || '');
+      var tag = m ? clean(m[1], 40) : '';
+      if (tag) once('x-' + tag);
+    } catch (e) {}
+
+    // Where a look came from, host only. Mail clients that strip the referrer
+    // land in d-direct, and r-any is the total of external arrivals whatever
+    // the host, so an unnamed source still shows up as a number.
+    try {
+      var ref = document.referrer || '';
+      var host = '';
+      if (ref) { var u = document.createElement('a'); u.href = ref; host = (u.hostname || '').toLowerCase(); }
+      if (!host) {
+        once('d-direct');
+      } else if (host !== location.hostname.toLowerCase()) {
+        once('r-' + clean(host, 60));
+        once('r-any');
+      }
+    } catch (e) {}
+  }
 
   // Named actions on a page, so an arrival and an intent are different rows.
-  // '/event/scope-submit' proves somebody tried to send a scout request;
-  // '/event/scope-ok' proves it actually reached me. Before this, a stranger
-  // could fill the whole form and still look identical to a bounce.
+  // 'e-scope-submit' proves somebody tried to send a scout request;
+  // 'e-scope-ok' proves it actually reached me.
   window.pvEvent = function (name) {
-    if (!name) return;
-    send('/event/' + String(name).slice(0, 40));
+    if (!name || !countable()) return;
+    once('e-' + clean(name, 40));
   };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
 })();
