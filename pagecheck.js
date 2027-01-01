@@ -19,7 +19,6 @@ const DOORS = [
   { path: 'about.html',        title: 'About' },
   { path: 'contact.html',      title: 'Contact' },
   { path: 'food.html',         title: 'Hungry Scout', mustSel: '#scoutForm' },
-  { path: 'shop-stickers.html',title: 'Character Sticker Sheet', mustSel: '#orderForm', mustText: 'How it works', delivery: '24h' },
   { path: 'shop-artpack.html', title: 'Character Art Pack',      mustSel: '#orderForm', mustText: 'How it works' },
   { path: 'shop-song.html',    title: 'The Song Desk',           mustSel: '#orderForm', mustText: 'How it works' },
   { path: 'shop-widget.html',  title: 'Custom Widget',           mustSel: '#orderForm', mustText: 'How it works' },
